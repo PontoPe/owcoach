@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Performance & Goals — PontoPe</title>
+<style>
+  :root{
+    --bg:#0e1116; --bg2:#161b22; --bg3:#1d2430; --line:#2a3340;
+    --txt:#e6edf3; --dim:#9aa7b4; --accent:#f99e1a; --accent2:#5aa0ff;
+    --good:#2ecc71; --ok:#f2c037; --avoid:#e5544b; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif}
+  a{color:var(--accent2)}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+  header h1{margin:0;font-size:1.4rem} header h1 span{color:var(--accent)}
+  .sub{color:var(--dim);margin:.2rem 0 0;font-size:.9rem}
+  .panel{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;padding:14px}
+  .panel h2{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:0 0 10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input,select{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font-size:.85rem}
+  input{min-width:150px}
+  .btn{background:var(--bg3);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:.85rem}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:#1a1205;border-color:var(--accent);font-weight:700}
+  .msg{font-size:.82rem;color:var(--dim);margin-top:8px}
+  .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{background:transparent;border:0;color:var(--dim);padding:7px 12px;cursor:pointer;font-size:.84rem}
+  .seg button.on{background:var(--accent);color:#1a1205;font-weight:700}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .stat .l{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+  .stat .v{font-size:1.5rem;font-weight:700;line-height:1.1;margin-top:2px}
+  .delta{font-size:.82rem;font-weight:600;margin-top:3px}
+  .up{color:var(--good)} .down{color:var(--avoid)} .flat{color:var(--dim)}
+
+  table{width:100%;border-collapse:collapse;margin-top:4px}
+  th,td{text-align:left;padding:6px 8px;font-size:.86rem;border-top:1px solid var(--line)}
+  th{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);border-top:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .hi{color:var(--avoid);font-weight:600} .lo{color:var(--good);font-weight:600}
+
+  .goal{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg3)}
+  .goal .gh{display:flex;align-items:center;gap:8px}
+  .goal .gname{font-weight:600;flex:1}
+  .badge{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:6px;border:1px solid}
+  .badge.met{color:var(--good);border-color:var(--good)} .badge.miss{color:var(--ok);border-color:var(--ok)} .badge.na{color:var(--dim);border-color:var(--line)}
+  .bar{height:7px;background:var(--bg);border-radius:4px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent2)}
+  .bar.met i{background:var(--good)}
+  .gmeta{font-size:.78rem;color:var(--dim);margin-top:5px}
+  .x{cursor:pointer;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+  .x:hover{color:var(--avoid);border-color:var(--avoid)}
+  .empty{color:var(--dim);font-size:.86rem;padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span>PontoPe</span> — Performance & Goals</h1>
+    <p class="sub"><a href="ow_pick_helper.html">← Pick helper</a> · trends come from snapshots taken each sync (career stats differenced over time)</p>
+  </header>
+
+  <div class="panel">
+    <h2>Sync</h2>
+    <div class="row">
+      <input id="btInput" placeholder="BattleTag e.g. PontoPe#1810" />
+      <select id="btPlatform"><option value="pc">PC</option><option value="console">Console</option><option value="">Any</option></select>
+      <select id="btMode"><option value="">All</option><option value="competitive">Comp</option><option value="quickplay">QP</option></select>
+      <button class="btn primary" id="syncBtn">Sync now</button>
+    </div>
+    <div class="msg" id="syncMsg"></div>
+    <div class="row" style="margin-top:8px">
+      <span class="msg" style="margin:0">Home server:</span>
+      <input id="srvUrl" placeholder="http://192.168.1.50:8770" style="min-width:230px" />
+      <button class="btn" id="srvPullBtn">Pull from server</button>
+      <span id="srvMsg" class="msg" style="margin:0"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Trends — improving or sliding?</h2>
+    <div class="row" style="margin-bottom:10px">
+      <div class="seg" id="periodSeg">
+        <button data-d="7" class="on">Week over week</button>
+        <button data-d="30">Month over month</button>
+      </div>
+      <div class="seg" id="roleSeg">
+        <button data-r="all" class="on">All</button>
+        <button data-r="dps">DPS</button>
+        <button data-r="support">Support</button>
+      </div>
+    </div>
+    <div id="trendOverall" class="cards"></div>
+    <div id="trendHeroes"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Career detail — OverFast /stats (richer aggregates)</h2>
+    <div id="careerMsg" class="msg">Sync to load. Uses the Mode dropdown above — switch to QP or Comp + Sync for that mode.</div>
+    <div id="careerTable"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Daily breakdown — how each day went</h2>
+    <div class="row"><span class="msg" style="margin:0">Scope:</span><select id="dayScope"></select></div>
+    <div id="dailyTable"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Goals</h2>
+    <div id="goalList"></div>
+    <div class="row" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+      <select id="gScope"></select>
+      <select id="gMetric">
+        <option value="deaths10">Deaths/10</option>
+        <option value="winrate">Winrate %</option>
+        <option value="elims10">Elims/10</option>
+        <option value="kda">KDA</option>
+        <option value="games">Games played</option>
+      </select>
+      <select id="gOp"><option value="<=">≤</option><option value=">=">≥</option></select>
+      <input id="gTarget" type="number" step="0.1" placeholder="target" style="min-width:90px" />
+      <select id="gWindow"><option value="career">Career</option><option value="7d">This week</option><option value="30d">Last 30d</option><option value="30m">Last 30 matches</option><option value="10m">Last 10 matches</option></select>
+      <button class="btn" id="addGoalBtn">Add goal</button>
+    </div>
+    <div class="msg">Career goals work immediately. Week/30-day goals fill in once you have snapshots spanning that window.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Log a match — manual (new heroes like Shion, or anything not auto-tracked)</h2>
+    <div class="row">
+      <select id="mHero"></select>
+      <select id="mResult"><option value="W">Victory</option><option value="L">Defeat</option><option value="D">Draw</option></select>
+      <input id="mMap" placeholder="Map" style="min-width:120px" />
+      <select id="mMode"><option>Unranked</option><option>Competitive</option><option>Quick Play</option><option>Other</option></select>
+      <input id="mE" type="number" placeholder="E" style="min-width:64px" />
+      <input id="mA" type="number" placeholder="A" style="min-width:64px" />
+      <input id="mD" type="number" placeholder="D" style="min-width:64px" />
+      <input id="mDur" placeholder="mm:ss" style="min-width:80px" />
+      <input id="mDate" type="date" />
+      <button class="btn primary" id="addMatchBtn">Add match</button>
+    </div>
+    <div class="msg" id="matchMsg"></div>
+    <div id="loggedTrend"></div>
+    <div class="row" style="margin-top:10px"><span class="msg" style="margin:0">Recent form (rolling):</span>
+      <div class="seg" id="formSeg"><button data-n="10">Last 10</button><button data-n="20">Last 20</button><button data-n="30" class="on">Last 30</button></div></div>
+    <div id="recentForm"></div>
+    <div id="matchList"></div>
+  </div>
+</div>
+
+<script src="ow_stats.js"></script>
+<script>
+"use strict";
+const DEFAULT_TAG = "PontoPe#1810";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+let period = 7, roleFilter = "all", formN = 30;
+
+const POOL = Object.keys(OWStats.APP_TO_OVERFAST);
+const fmt = (metric, v) => v == null ? "—"
+  : metric === "winrate" ? Math.round(v) + "%"
+  : metric === "games" ? Math.round(v) + ""
+  : v.toFixed(1);
+
+function deltaHTML(metric, cur, prev) {
+  if (cur == null || prev == null) return `<span class="delta flat">no prior data</span>`;
+  const d = cur - prev, higher = OWStats.HIGHER_BETTER[metric];
+  if (Math.abs(d) < 1e-6) return `<span class="delta flat">no change</span>`;
+  const better = higher ? d > 0 : d < 0;
+  const arrow = d > 0 ? "▲" : "▼";
+  const mag = metric === "winrate" ? Math.abs(Math.round(d)) + "%" : Math.abs(d).toFixed(1);
+  return `<span class="delta ${better ? "up" : "down"}">${arrow} ${mag} ${better ? "better" : "worse"}</span>`;
+}
+
+function statusLine() {
+  const h = OWStats.getHistory();
+  if (!h.length) return "No snapshots yet — hit Sync to start tracking. Trends need a few days of syncs.";
+  const span = Math.round((Date.now() - h[0].ts) / OWStats.DAY);
+  const tag = (OWStats.snapLatest(h) || {}).tag || "";
+  return `${h.length} snapshot${h.length > 1 ? "s" : ""} over ${span} day${span === 1 ? "" : "s"} · ${tag}. ` +
+    (h.length < 2 ? "Sync again tomorrow to unlock week-over-week." : "");
+}
+
+function renderTrends() {
+  const H = OWStats.getHistory();
+  $("syncMsg").textContent = statusLine();
+  const now = Date.now();
+  const thisW = (scope) => OWStats.windowRates(H, scope, now - period * OWStats.DAY, now);
+  const lastW = (scope) => OWStats.windowRates(H, scope, now - 2 * period * OWStats.DAY, now - period * OWStats.DAY);
+
+  // overall cards
+  const o = thisW("overall"), p = lastW("overall");
+  const cardsHost = $("trendOverall");
+  if (!o.ok) {
+    cardsHost.innerHTML = `<div class="empty" style="grid-column:1/-1">Not enough history for a ${period}-day window yet (${o.reason || "no data"}). Keep syncing — one snapshot per day.</div>`;
+  } else {
+    const mk = (metric, label) => `<div class="stat"><div class="l">${label}${period===7?" (this wk)":" (30d)"}</div>
+      <div class="v">${fmt(metric, o[metric])}</div>${deltaHTML(metric, o[metric], p.ok ? p[metric] : null)}</div>`;
+    cardsHost.innerHTML = mk("winrate","Winrate") + mk("deaths10","Deaths/10") + mk("elims10","Elims/10") +
+      `<div class="stat"><div class="l">Games</div><div class="v">${o.games}</div><div class="delta flat">${p.ok?p.games+" prior":""}</div></div>`;
+  }
+
+  // per-hero table (deaths/10 focus = the leak), sorted by improvement
+  const rows = POOL.filter(h => roleFilter === "all" || OWStats.ROLE[h] === roleFilter).map(h => {
+    const t = thisW(h), l = lastW(h);
+    if (!t.ok || !(t.games > 0) || t.deaths10 == null) return null;
+    const improve = (l.ok && l.deaths10 != null) ? (l.deaths10 - t.deaths10) : null; // + = fewer deaths now
+    return { h, t, l, improve };
+  }).filter(Boolean).sort((a, b) => (b.improve ?? -1e9) - (a.improve ?? -1e9));
+
+  const host = $("trendHeroes");
+  if (!rows.length) {
+    host.innerHTML = `<div class="empty">No per-hero ${period}-day data yet. Once you have snapshots spanning ${2*period} days, heroes you played this window show here — ranked by where you improved or slipped.</div>`;
+    return;
+  }
+  host.innerHTML = `<table><thead><tr><th>Hero</th><th class="num">Games</th>
+    <th class="num">Deaths/10</th><th>vs prior</th><th class="num">Winrate</th><th>vs prior</th></tr></thead><tbody>` +
+    rows.map(r => `<tr>
+      <td>${esc(r.h)}</td>
+      <td class="num">${r.t.games}</td>
+      <td class="num ${r.t.deaths10 > OWStats.DEATH_BASE ? "hi" : "lo"}">${fmt("deaths10", r.t.deaths10)}</td>
+      <td>${deltaHTML("deaths10", r.t.deaths10, r.l.ok ? r.l.deaths10 : null)}</td>
+      <td class="num">${fmt("winrate", r.t.winrate)}</td>
+      <td>${deltaHTML("winrate", r.t.winrate, r.l.ok ? r.l.winrate : null)}</td>
+    </tr>`).join("") + `</tbody></table>`;
+}
+
+function renderGoals() {
+  const H = OWStats.getHistory(), goals = OWStats.getGoals(), host = $("goalList");
+  if (!goals.length) { host.innerHTML = `<div class="empty">No goals yet. Add one below — e.g. Widow Deaths/10 ≤ 7, or Overall Winrate ≥ 55%.</div>`; return; }
+  host.innerHTML = goals.map(g => {
+    const r = OWStats.evalGoal(H, g);
+    const badge = r.met == null ? `<span class="badge na">no data</span>` : r.met ? `<span class="badge met">met</span>` : `<span class="badge miss">working</span>`;
+    const pct = Math.round((r.progress || 0) * 100);
+    const name = `${g.scope === "overall" ? "Overall" : esc(g.scope)} · ${OWStats.METRIC_LABEL[g.metric]} ${g.op} ${g.target}`;
+    const win = g.window === "career" ? "career" : g.window === "7d" ? "this week"
+      : g.window === "30d" ? "last 30d" : g.window === "30m" ? "last 30 matches"
+      : g.window === "10m" ? "last 10 matches" : g.window;
+    return `<div class="goal"><div class="gh"><span class="gname">${name}</span>${badge}<span class="x" data-id="${g.id}">✕</span></div>
+      <div class="bar ${r.met ? "met" : ""}"><i style="width:${pct}%"></i></div>
+      <div class="gmeta">now: <b>${fmt(g.metric, r.current)}</b> · target ${g.op} ${g.target} · ${win}</div></div>`;
+  }).join("");
+  host.querySelectorAll(".x").forEach(b => b.onclick = () => {
+    OWStats.saveGoals(OWStats.getGoals().filter(x => x.id !== b.dataset.id));
+    renderGoals();
+  });
+}
+
+function fillScopeOptions() {
+  const opts = `<option value="overall">Overall</option>` + POOL.map(h => `<option value="${h}">${h}</option>`).join("");
+  $("gScope").innerHTML = opts;
+  $("dayScope").innerHTML = opts;
+}
+function renderDaily(){
+  const H=OWStats.getHistory(), scope=$("dayScope").value||"overall", host=$("dailyTable");
+  const rows=OWStats.dailyBreakdown(H, scope, 30);
+  if(!rows.length){ host.innerHTML=`<div class="empty">Need ≥2 days of snapshots with games between them. Auto-sync-on-open builds these — check back after a few play days.</div>`; return; }
+  host.innerHTML=`<table><thead><tr><th>Day</th><th class="num">Games</th><th class="num">Deaths/10</th><th class="num">Winrate</th><th class="num">Elims/10</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${r.date}${r.spanDays>1?` <span class="lv">(${r.spanDays}d span)</span>`:""}</td>
+      <td class="num">${r.games}</td>
+      <td class="num ${r.deaths10!=null&&r.deaths10>OWStats.DEATH_BASE?"hi":"lo"}">${r.deaths10==null?"—":r.deaths10.toFixed(1)}</td>
+      <td class="num">${r.winrate==null?"—":Math.round(r.winrate)+"%"}</td>
+      <td class="num">${r.elims10==null?"—":r.elims10.toFixed(1)}</td></tr>`).join("")+`</tbody></table>`;
+}
+
+function renderCareer(){
+  const C=OWStats.getCareer(), host=$("careerTable");
+  if(!C || !C.heroes){ if($("careerMsg")) $("careerMsg").textContent="Sync to load richer career stats."; host.innerHTML=""; return; }
+  $("careerMsg").textContent=`OverFast /stats · ${C.gamemode} · ${C.battletag}`;
+  const rows=POOL.map(h=>({h,r:C.heroes[OWStats.APP_TO_OVERFAST[h]]})).filter(x=>x.r && (x.r.games!=null||x.r.deaths10!=null));
+  if(!rows.length){ host.innerHTML=`<div class="empty">No ${C.gamemode} career data for your pool — switch Mode to QP and Sync.</div>`; return; }
+  rows.sort((a,b)=>(b.r.solo10||0)-(a.r.solo10||0));
+  host.innerHTML=`<table><thead><tr><th>Hero</th><th class="num">Games</th><th class="num">Deaths/10</th><th class="num">Final blows/10</th><th class="num">Solo kills/10</th><th class="num">Hero dmg/10</th><th class="num">Winrate</th></tr></thead><tbody>`+
+    rows.map(x=>`<tr><td>${esc(x.h)}</td>
+      <td class="num">${x.r.games!=null?x.r.games:"—"}</td>
+      <td class="num ${x.r.deaths10!=null&&x.r.deaths10>OWStats.DEATH_BASE?"hi":"lo"}">${x.r.deaths10!=null?x.r.deaths10.toFixed(1):"—"}</td>
+      <td class="num">${x.r.fb10!=null?x.r.fb10.toFixed(1):"—"}</td>
+      <td class="num">${x.r.solo10!=null?x.r.solo10.toFixed(1):"—"}</td>
+      <td class="num">${x.r.heroDmg10!=null?Math.round(x.r.heroDmg10):"—"}</td>
+      <td class="num">${x.r.winrate!=null?Math.round(x.r.winrate)+"%":"—"}</td></tr>`).join("")+`</tbody></table>`;
+}
+async function doSync() {
+  const tag = $("btInput").value.trim() || DEFAULT_TAG;
+  const platform = $("btPlatform").value, gamemode = $("btMode").value;
+  $("syncMsg").textContent = "syncing " + tag + "…";
+  try {
+    await OWStats.sync({ tag, platform, gamemode });
+    try { await OWStats.fetchCareer({ tag, platform, gamemode }); } catch (e) { $("careerMsg").textContent = "Career detail: " + e.message; }
+    renderTrends(); renderGoals(); renderRecentForm(); renderCareer(); renderDaily();
+    $("syncMsg").textContent = statusLine();
+  } catch (e) { $("syncMsg").textContent = "Sync failed: " + e.message; }
+}
+
+/* wire */
+async function doPull(){
+  const url=$("srvUrl").value.trim();
+  if(!url){ $("srvMsg").textContent="enter your server URL"; return; }
+  $("srvMsg").textContent="pulling…";
+  try{
+    const n=await OWStats.pullServer(url);
+    $("srvMsg").textContent=`merged ${n} new snapshot${n===1?"":"s"}`;
+    renderTrends(); renderDaily(); renderGoals(); renderRecentForm(); renderCareer();
+    $("syncMsg").textContent=statusLine();
+  }catch(e){ $("srvMsg").textContent="pull failed: "+e.message; }
+}
+$("srvPullBtn").onclick = doPull;
+$("syncBtn").onclick = doSync;
+$("btInput").addEventListener("keydown", e => { if (e.key === "Enter") doSync(); });
+$("periodSeg").querySelectorAll("button").forEach(b => b.onclick = () => {
+  period = +b.dataset.d; $("periodSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderTrends(); renderLoggedTrend();
+});
+$("roleSeg").querySelectorAll("button").forEach(b => b.onclick = () => {
+  roleFilter = b.dataset.r; $("roleSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderTrends();
+});
+$("dayScope").onchange = renderDaily;
+$("addGoalBtn").onclick = () => {
+  const target = parseFloat($("gTarget").value);
+  if (isNaN(target)) { $("syncMsg").textContent = "Enter a numeric goal target."; return; }
+  const goals = OWStats.getGoals();
+  goals.push({ id: "g" + Date.now(), scope: $("gScope").value, metric: $("gMetric").value, op: $("gOp").value, target, window: $("gWindow").value });
+  OWStats.saveGoals(goals); $("gTarget").value = ""; renderGoals();
+};
+
+/* ---- logged matches ---- */
+function parseDur(s){ s=(s||"").trim(); if(/^\d+:\d{1,2}$/.test(s)){ const p=s.split(":"); return (+p[0])*60+(+p[1]); } const n=parseFloat(s); return isNaN(n)?null:Math.round(n*60); }
+function fmtDur(sec){ if(sec==null) return "—"; const m=Math.floor(sec/60), s=sec%60; return m+":"+String(s).padStart(2,"0"); }
+function renderMatches(){
+  const list=OWStats.getMatches().slice().sort((a,b)=>b.ts-a.ts), host=$("matchList");
+  if(!list.length){ host.innerHTML=`<div class="empty">No logged matches yet.</div>`; return; }
+  host.innerHTML=`<table><thead><tr><th>Date</th><th>Hero</th><th>Map</th><th>Res</th><th class="num">E/A/D</th><th class="num">Deaths/10</th><th></th></tr></thead><tbody>`+
+    list.map(m=>{ const d10=m.dur>0?m.d/(m.dur/600):null; return `<tr>
+      <td>${OWStats.dayOf(m.ts)}</td><td>${esc(m.hero)}</td><td>${esc(m.map||"")}</td>
+      <td>${m.result==="W"?'<span class="lo">W</span>':m.result==="L"?'<span class="hi">L</span>':'D'}</td>
+      <td class="num">${m.e}/${m.a}/${m.d}</td>
+      <td class="num ${d10!=null&&d10>OWStats.DEATH_BASE?"hi":"lo"}">${d10==null?"—":d10.toFixed(1)}</td>
+      <td><span class="x" data-id="${m.id}">✕</span></td></tr>`; }).join("")+`</tbody></table>`;
+  host.querySelectorAll(".x").forEach(b=>b.onclick=()=>{ OWStats.deleteMatch(b.dataset.id); renderMatches(); renderLoggedTrend(); renderRecentForm(); });
+}
+function renderLoggedTrend(){
+  const M=OWStats.getMatches(), now=Date.now(), host=$("loggedTrend");
+  const rows=["overall",...POOL].map(sc=>{
+    const tw=OWStats.matchAgg(M,sc,now-period*OWStats.DAY,now), lw=OWStats.matchAgg(M,sc,now-2*period*OWStats.DAY,now-period*OWStats.DAY);
+    return tw.games? {sc,tw,lw}: null;
+  }).filter(Boolean);
+  if(!rows.length){ host.innerHTML=""; return; }
+  host.innerHTML=`<div class="msg" style="margin-top:8px">From logged matches (${period===7?"this week vs last":"30d vs prior"}):</div>`+
+    `<table><thead><tr><th>Scope</th><th class="num">Games</th><th class="num">Deaths/10</th><th>vs prior</th><th class="num">Winrate</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${r.sc==="overall"?"Overall":esc(r.sc)}</td><td class="num">${r.tw.games}</td>
+      <td class="num ${r.tw.deaths10!=null&&r.tw.deaths10>OWStats.DEATH_BASE?"hi":"lo"}">${r.tw.deaths10==null?"—":r.tw.deaths10.toFixed(1)}</td>
+      <td>${deltaHTML("deaths10",r.tw.deaths10,r.lw.games?r.lw.deaths10:null)}</td>
+      <td class="num">${r.tw.winrate==null?"—":Math.round(r.tw.winrate)+"%"}</td></tr>`).join("")+`</tbody></table>`;
+}
+function addMatchFromForm(){
+  const dur=parseDur($("mDur").value), e=parseInt($("mE").value,10), a=parseInt($("mA").value,10), d=parseInt($("mD").value,10);
+  if(dur==null){ $("matchMsg").textContent="Enter duration as mm:ss (e.g. 8:52)."; return; }
+  if([e,a,d].some(isNaN)){ $("matchMsg").textContent="Enter E, A and D."; return; }
+  const ds=$("mDate").value||OWStats.dayOf(Date.now()), ts=Math.min(new Date(ds+"T12:00:00").getTime(), Date.now());
+  OWStats.addMatch({ ts, hero:$("mHero").value, result:$("mResult").value, map:$("mMap").value.trim(), mode:$("mMode").value, e, a, d, dur });
+  $("matchMsg").textContent=`Added ${$("mHero").value} ${e}/${a}/${d} (${fmtDur(dur)}, ${(d/(dur/600)).toFixed(1)} d/10).`;
+  renderMatches(); renderLoggedTrend(); renderRecentForm();
+}
+function prefillMatch(){
+  $("mHero").innerHTML=POOL.map(h=>`<option ${h==="Shion"?"selected":""}>${h}</option>`).join("");
+  if(!$("mDate").value) $("mDate").value=OWStats.dayOf(Date.now());
+  if(!$("mDur").value){ $("mResult").value="W"; $("mMap").value="Colosseo"; $("mMode").value="Unranked"; $("mE").value=16; $("mA").value=2; $("mD").value=8; $("mDur").value="8:52"; }
+}
+function lastSnapAgeH(){ const l=OWStats.snapLatest(OWStats.getHistory()); return l? (Date.now()-l.ts)/36e5 : Infinity; }
+function renderRecentForm(){
+  const M=OWStats.getMatches(), host=$("recentForm");
+  const rows=["overall",...POOL].map(sc=>{
+    const last=OWStats.matchAggLastN(M,sc,formN,0), prev=OWStats.matchAggLastN(M,sc,formN,formN);
+    return last.games? {sc,last,prev}: null;
+  }).filter(Boolean);
+  if(!rows.length){ host.innerHTML=""; return; }
+  host.innerHTML=`<div class="msg" style="margin-top:8px">Last ${formN} matches vs the ${formN} before (real per-match data):</div>`+
+    `<table><thead><tr><th>Scope</th><th class="num">Games</th><th class="num">Deaths/10</th><th>vs prev</th><th class="num">Winrate</th><th>vs prev</th><th class="num">KDA</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${r.sc==="overall"?"Overall":esc(r.sc)}</td>
+      <td class="num">${r.last.games}</td>
+      <td class="num ${r.last.deaths10!=null&&r.last.deaths10>OWStats.DEATH_BASE?"hi":"lo"}">${r.last.deaths10==null?"—":r.last.deaths10.toFixed(1)}</td>
+      <td>${deltaHTML("deaths10",r.last.deaths10,r.prev.games?r.prev.deaths10:null)}</td>
+      <td class="num">${r.last.winrate==null?"—":Math.round(r.last.winrate)+"%"}</td>
+      <td>${deltaHTML("winrate",r.last.winrate,r.prev.games?r.prev.winrate:null)}</td>
+      <td class="num">${r.last.kda==null?"—":r.last.kda.toFixed(2)}</td></tr>`).join("")+`</tbody></table>`;
+}
+$("formSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ formN=+b.dataset.n; $("formSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); renderRecentForm(); });
+$("addMatchBtn").onclick=addMatchFromForm;
+
+/* init */
+(function init() {
+  fillScopeOptions();
+  const last = OWStats.snapLatest(OWStats.getHistory());
+  const saved = (function(){ try { return JSON.parse(localStorage.getItem(OWStats.STATS_KEY)); } catch (e) { return null; } })();
+  $("btInput").value = (last && last.tag) || (saved && saved.battletag) || DEFAULT_TAG;
+  $("srvUrl").value = OWStats.getServer() || "";
+  renderTrends(); renderGoals(); prefillMatch(); renderMatches(); renderLoggedTrend(); renderRecentForm(); renderCareer(); renderDaily();
+  if (OWStats.getServer()) doPull();                  // server configured -> it's the source of truth
+  else if (lastSnapAgeH() > 20) doSync();             // otherwise auto-sync OverFast on open
+})();
+</script>
+</body>
+</html>

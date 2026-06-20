@@ -1,0 +1,322 @@
+{
+  "meta": {
+    "title": "OW Pick Helper — PontoPe",
+    "version": 1,
+    "updated": "2026-06-17",
+    "engine": "Viability = curated per-map table (authoritative) overlaid on a trait-axis fit score. Bucket comes from the table where you authored it; the axis score ranks heroes within a map and powers any new map you add later. Enemy-comp counter logic is deferred to v2."
+  },
+  "player": {
+    "id": "PontoPe",
+    "identity": "Elite-aim DPS picker who isolates and deletes squishies, but dies early / overextends. Bias toward heroes that let me express aim AND survive (escape or backline range); away from heroes that force me to commit my body.",
+    "strengths": [
+      "Raw aim is the top trait (CS2 aim 89.6, reflex ~150ms)",
+      "Crosshair discipline fundamentals (CS counter-strafe 90%)",
+      "Instinct for timings / isolated targets (picker brain)",
+      "Best heroes are aim-dependent: Widow, Sojourn, Ana, Baptiste"
+    ],
+    "weaknesses": [
+      "Dies too early / overextends (~8.4 deaths per 10 across heroes)",
+      "Hoards utility/cooldowns instead of using early (CS utility 49.8)",
+      "Positions too far forward; gets isolated and dived",
+      "Dive-survival is the specific failure mode"
+    ],
+    "likes": ["Sojourn", "Hanzo", "Ashe", "Emre", "Widow", "Genji", "Sombra"],
+    "dislikes": ["Symmetra", "Sierra", "Pharah", "Reaper", "Mei", "Junkrat", "Soldier (boring)"]
+  },
+  "universalRules": [
+    "Get the pick, keep/reset the escape, leave before the team turns. Don't overstay.",
+    "Use utility/cooldowns EARLY. Never die with a full kit.",
+    "Only commit if the target is isolated AND you have an out."
+  ],
+  "axes": ["sightlines", "flank_density", "choke_brawl", "verticality", "pace_size"],
+  "axisLabels": { "sightlines": "Sight", "flank_density": "Flank", "choke_brawl": "Choke", "verticality": "Vert", "pace_size": "Pace" },
+  "axisDesc": {
+    "sightlines": "Long-range angles available (favors Widow, Ashe, Hanzo)",
+    "flank_density": "How dive/flank-heavy (favors Sombra/Tracer/Genji; HURTS Widow & immobile supports)",
+    "choke_brawl": "Chokey doorways / brawl (favors Hanzo poke, utility; hurts snipers)",
+    "verticality": "High ground / off-angles (favors Genji, Echo, Widow)",
+    "pace_size": "Large + fast rotations (favors mobility: Sombra, Tracer, Sojourn, Echo)"
+  },
+  "personalCounterRule": "Dive-survival is the weakness, so weight enemy dive presence HEAVILY against my own snipers. On a double-dive enemy comp, default to Ashe (self-peel) or Sojourn (mobility) over Widow. (Enemy-comp input lands in v2; for now this is a reminder.)",
+  "modeGuidance": {
+    "control": "First-fight + off-angle heavy. Sojourn/Ashe/Widow on open stages, dive on tight ones. Win the first fight, take an off-angle WITH an exit.",
+    "escort": "Long opening sightlines THEN tight back-halves. Snipers strong early, fall off late — plan to flex or reposition as the cart moves in.",
+    "hybrid": "Flank-dense, indoor sections → dive + brawl favored, Widow weak. Sojourn/Ashe/Sombra/Genji good. Expect to get dived; keep an out.",
+    "push": "Long mid sightlines + flanks. Sojourn/Ashe/Widow hold mid, Sombra/Tracer hit flanks. Good mixed maps for you.",
+    "flashpoint": "Huge, constant rotations → mobility wins. Sombra/Tracer/Sojourn/Echo strong; immobile snipers & supports (Widow/Zen/Ana) struggle to rotate.",
+    "clash": "Tight lanes, fast back-and-forth → brawl/poke. Snipers situational; lean Sojourn / dive / aim-support."
+  },
+  "whyNotes": {
+    "Ashe": {
+      "Havana": "Self-peel map — Coach Gun knocks the diver off and you keep sniping. This is why Ashe > Widow here.",
+      "King's Row": "Coach Gun self-peels the dive that kills Widow indoors; hold the long lines, boop divers off."
+    },
+    "Hanzo": {
+      "Eichenwalde": "Arrows arc around the choke and corners — confirm picks through the doorway, don't spam the wall.",
+      "Hanaoka": "Tight lanes mean projectiles connect — storm-arrow the choke, wall to find the pick.",
+      "Blizzard World": "Chokes + corners suit the projectile — wall to find the pick, storm arrow up close.",
+      "King's Row": "Indoor chokes favor the projectile — arc shots through doorways, lunge out if dived."
+    }
+  },
+  "enemyRoster": [
+    { "name": "D.Va", "role": "tank", "tags": ["dive", "brawl"] },
+    { "name": "Doomfist", "role": "tank", "tags": ["dive", "brawl"] },
+    { "name": "Junker Queen", "role": "tank", "tags": ["brawl"] },
+    { "name": "Mauga", "role": "tank", "tags": ["brawl"] },
+    { "name": "Orisa", "role": "tank", "tags": ["shield", "brawl"] },
+    { "name": "Ramattra", "role": "tank", "tags": ["shield", "brawl"] },
+    { "name": "Reinhardt", "role": "tank", "tags": ["shield", "brawl"] },
+    { "name": "Roadhog", "role": "tank", "tags": ["brawl", "poke"] },
+    { "name": "Sigma", "role": "tank", "tags": ["shield", "poke"] },
+    { "name": "Winston", "role": "tank", "tags": ["dive", "beam", "antidive"] },
+    { "name": "Wrecking Ball", "role": "tank", "tags": ["dive", "flank"] },
+    { "name": "Zarya", "role": "tank", "tags": ["beam", "brawl", "antidive"] },
+    { "name": "Ashe", "role": "dps", "tags": ["sniper", "poke"] },
+    { "name": "Bastion", "role": "dps", "tags": ["poke", "brawl"] },
+    { "name": "Cassidy", "role": "dps", "tags": ["poke", "antidive"] },
+    { "name": "Echo", "role": "dps", "tags": ["flyer", "flank"] },
+    { "name": "Genji", "role": "dps", "tags": ["dive", "flank"] },
+    { "name": "Hanzo", "role": "dps", "tags": ["sniper", "poke"] },
+    { "name": "Junkrat", "role": "dps", "tags": ["poke", "brawl"] },
+    { "name": "Mei", "role": "dps", "tags": ["brawl", "beam", "antidive"] },
+    { "name": "Pharah", "role": "dps", "tags": ["flyer"] },
+    { "name": "Reaper", "role": "dps", "tags": ["brawl", "antidive"] },
+    { "name": "Sojourn", "role": "dps", "tags": ["poke", "dive"] },
+    { "name": "Soldier: 76", "role": "dps", "tags": ["poke", "antidive"] },
+    { "name": "Sombra", "role": "dps", "tags": ["flank", "dive", "antidive"] },
+    { "name": "Symmetra", "role": "dps", "tags": ["beam"] },
+    { "name": "Torbjörn", "role": "dps", "tags": ["poke", "antidive"] },
+    { "name": "Tracer", "role": "dps", "tags": ["dive", "flank"] },
+    { "name": "Venture", "role": "dps", "tags": ["dive", "brawl"] },
+    { "name": "Widowmaker", "role": "dps", "tags": ["sniper"] },
+    { "name": "Ana", "role": "support", "tags": ["backline", "cc"] },
+    { "name": "Baptiste", "role": "support", "tags": ["backline", "poke"] },
+    { "name": "Brigitte", "role": "support", "tags": ["antidive", "brawl", "cc"] },
+    { "name": "Illari", "role": "support", "tags": ["backline", "poke"] },
+    { "name": "Juno", "role": "support", "tags": ["backline"] },
+    { "name": "Kiriko", "role": "support", "tags": ["backline", "antidive"] },
+    { "name": "Lifeweaver", "role": "support", "tags": ["backline"] },
+    { "name": "Lúcio", "role": "support", "tags": ["brawl", "antidive"] },
+    { "name": "Mercy", "role": "support", "tags": ["backline"] },
+    { "name": "Moira", "role": "support", "tags": ["antidive", "beam", "brawl"] },
+    { "name": "Zenyatta", "role": "support", "tags": ["backline"] }
+  ],
+  "matchup": {
+    "note": "App logic (CAT_MATCH / HERO_MATCH in ow_pick_helper.html). For each of MY heroes, enemy tags matching 'weak' = threat (downgrades), matching 'strong' = counter (bumps). 2+ dive/flank vs snipers downgrades; Ashe self-peel tolerates one more.",
+    "categories": {
+      "snipers": { "weak": ["dive", "flank"], "strong": ["flyer", "backline", "sniper", "shield", "poke"] },
+      "dive": { "weak": ["antidive", "beam", "cc"], "strong": ["backline", "sniper", "flyer", "poke"] },
+      "flex": { "weak": ["sniper"], "strong": ["flyer", "backline", "poke"] },
+      "aimSupport": { "weak": ["dive", "flank"], "strong": ["backline", "flyer"] },
+      "brawl": { "weak": ["sniper", "poke"], "strong": ["dive", "flank", "flyer"] }
+    },
+    "heroOverrides": {
+      "Ashe": { "selfPeel": true },
+      "Hanzo": { "strong": ["backline", "shield", "brawl", "poke"] },
+      "Sombra": { "weak": ["beam", "antidive"], "strong": ["backline", "sniper"] },
+      "Ana": { "strong": ["backline", "brawl", "flyer"] },
+      "Echo": { "strong": ["backline", "flyer"] }
+    }
+  },
+  "heroes": [
+    {
+      "name": "Sojourn", "role": "dps", "category": "flex", "fit": "A",
+      "axis_pref": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 4 },
+      "winrate": 0.556, "deaths_per10": null,
+      "identity": "Best general pick, your best main. Flexible everywhere; weakest only on pure long-sniper maps.",
+      "good_where": "Almost everything — mid-range, flanks (slide), chokes (disruptor).",
+      "bad_where": "Nothing hard; weakest on pure long-sniper maps where Widow/Ashe edge her.",
+      "think": "Build charge on primary, confirm isolated targets with right-click. Slide is an ESCAPE too, not just engage. Disruptor to zone and set up picks. You rarely have a bad map here.",
+      "improve": ["Build charge on primary, confirm with right-click on isolated targets", "Use Slide to LEAVE, not only to engage", "Disruptor to zone chokes + set up picks"],
+      "countered_by": ["long-range poke that out-ranges her", "heavy dive when Slide is down"]
+    },
+    {
+      "name": "Widow", "role": "dps", "category": "snipers", "fit": "A",
+      "axis_pref": { "sightlines": 5, "flank_density": 0, "choke_brawl": 1, "verticality": 4, "pace_size": 1 },
+      "winrate": 0.541, "deaths_per10": 8.03,
+      "identity": "2nd-best main. A on sniper maps, D on flank maps — gets isolated and dived, your exact failure mode.",
+      "good_where": "Long sightlines (Escort opens, Gibraltar, Circuit Royal, Dorado, Havana opening).",
+      "bad_where": "Flank-dense hybrids/indoors, double-dive comps — gets isolated and dived.",
+      "think": "Hold positions WITH peel in line-of-sight, never on an island. Shot → relocate. Grapple TOWARD team. Pre-place venom mine on the flank route as early warning. Don't try to win a solo 2v1 — not your job.",
+      "improve": ["Hold with peel in LoS, not on an island", "Shot → relocate every time", "Grapple toward team, not into another corner", "Venom mine on flank route = early warning + chip", "Fight divers UNSCOPED with SMG"],
+      "countered_by": ["Genji", "Tracer", "Winston", "D.Va", "Doomfist", "Sombra", "Ball"]
+    },
+    {
+      "name": "Ashe", "role": "dps", "category": "snipers", "fit": "A",
+      "axis_pref": { "sightlines": 4, "flank_density": 2, "choke_brawl": 3, "verticality": 3, "pace_size": 2 },
+      "winrate": 0.60, "deaths_per10": null,
+      "identity": "Best counter to your own weakness — self-peel solves the dive problem that kills your Widow.",
+      "good_where": "Mixed-geometry maps (Havana, hybrids) where Widow gets dived — self-peel solves it.",
+      "bad_where": "Extreme close-quarters brawl; less mobile than dive heroes.",
+      "think": "ADS for picks, hipfire only when forced. Coach Gun is ESCAPE first (anti-dive), reposition second. Play off-angles WITH an exit. Dynamite to finish/zone chokes. B.O.B. to force space or confirm a pick.",
+      "improve": ["ADS for picks; hipfire only when forced", "Coach Gun = escape first, reposition second", "Off-angles WITH an exit", "Dynamite to finish/zone chokes", "B.O.B. to force space / confirm a pick"],
+      "countered_by": ["dive that eats her between shots when Coach Gun is down", "flankers", "shields"]
+    },
+    {
+      "name": "Hanzo", "role": "dps", "category": "snipers", "fit": "B",
+      "axis_pref": { "sightlines": 3, "flank_density": 1, "choke_brawl": 5, "verticality": 3, "pace_size": 2 },
+      "winrate": 0.45, "deaths_per10": null,
+      "identity": "Highest damage/10 of all your heroes but losing — farming walls, not picks. Convert damage into elims.",
+      "good_where": "Maps with chokes/corners (projectile around cover), mid-range.",
+      "bad_where": "Open hitscan duels, fast flank maps where you get run down.",
+      "think": "Aim arrows at isolatable TARGETS to confirm picks — stop padding wall damage. Lunge = reposition/escape. Storm arrow for close picks. Sonic/wall to FIND the isolated target.",
+      "improve": ["Aim at targets to confirm picks, stop padding wall damage", "Lunge = reposition / escape", "Storm arrow for close picks", "Sonic + wall to find the isolated target"],
+      "countered_by": ["dive (Genji/Tracer/Winston/D.Va)", "Sombra", "anyone who closes distance fast"]
+    },
+    {
+      "name": "Emre", "role": "dps", "category": "flex", "fit": "A",
+      "axis_pref": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 },
+      "winrate": 0.40, "deaths_per10": null,
+      "identity": "Top-tier fit, keep maining. Burst-rifle DPS (3-round burst, Cyber Frag, Siphon Blaster, Take Aim) with built-in mobility + utility.",
+      "good_where": "Mid-range maps; flexible.",
+      "bad_where": "Extreme long-range sniper duels.",
+      "think": "Tap bursts to confirm squishies. Siphon Blaster to reposition/escape, not just engage. Cyber Frag to flush cover / finish low — it's your utility, USE it early (same as CS nades). Stay at your range.",
+      "improve": ["Tap bursts to confirm squishies", "Siphon Blaster to reposition/escape, not only engage", "Cyber Frag to flush cover / finish low — don't hoard it", "Stay at your range"],
+      "countered_by": ["long-range poke", "heavy dive when mobility is down"]
+    },
+    {
+      "name": "Genji", "role": "dps", "category": "dive", "fit": "B",
+      "axis_pref": { "sightlines": 1, "flank_density": 5, "choke_brawl": 2, "verticality": 5, "pace_size": 4 },
+      "winrate": 0.50, "deaths_per10": 8.47,
+      "identity": "Your most-played, nets nothing. Comfort pick but taxes your worst habit — committing your body.",
+      "good_where": "Dive-friendly maps with verticality + flank routes; vs squishy backlines that overextend.",
+      "bad_where": "Open sightline maps (eats hitscan), brawl comps with lots of peel.",
+      "think": "Dash = CONFIRM tool, not a hoarded escape (a kill refunds it). Only dash when the elim is gettable; combo shuriken+dash to guarantee the reset. Deflect = survival bridge. Don't dash into 2-3 people for 1.",
+      "improve": ["Dash = confirm tool, not a hoarded escape (kill refunds it)", "Combo shuriken + dash to guarantee the reset", "Deflect = survival bridge", "Never dash into 2-3 people for 1 elim"],
+      "countered_by": ["hitscan (Cassidy/Ashe/Soldier/Sojourn)", "Brig", "Zarya", "Sombra", "Moira"]
+    },
+    {
+      "name": "Tracer", "role": "dps", "category": "dive", "fit": "B",
+      "axis_pref": { "sightlines": 1, "flank_density": 5, "choke_brawl": 2, "verticality": 3, "pace_size": 4 },
+      "winrate": null, "deaths_per10": null,
+      "identity": "Hardest survival hero, best teacher. Tiny, poor sample. Pure skill expression.",
+      "good_where": "Dive maps, close-mid quarters, flank-heavy hybrids/pushes.",
+      "bad_where": "Long open sightlines, heavy-peel brawl.",
+      "think": "No recall = no dive. Blink AROUND the target, keep 1 blink to LEAVE. In and out, never overstay. Bait cooldowns when you can't commit. Pulse on isolated or grouped.",
+      "improve": ["No recall = no dive", "Blink around target, keep 1 blink to leave", "In and out — never overstay", "Bait cooldowns when you can't commit"],
+      "countered_by": ["Cassidy", "Brig", "Torb", "Sombra", "Zarya bubble", "beam heroes"]
+    },
+    {
+      "name": "Sombra", "role": "dps", "category": "dive", "fit": "A",
+      "axis_pref": { "sightlines": 2, "flank_density": 5, "choke_brawl": 1, "verticality": 3, "pace_size": 5 },
+      "winrate": 0.60, "deaths_per10": null,
+      "identity": "Purpose-built for your identity, underplayed. Survival is baked into the kit.",
+      "good_where": "Flank-heavy maps, big maps with rotations (Flashpoint), maps with off-angles.",
+      "bad_where": "Small choke-brawl maps with no flank space, heavy-peel comps.",
+      "think": "Hack to strip the target's escape, THEN delete. Plant translocator / hold stealth BEFORE committing — survival is built in. Virus+hack+aim combo. One pick, then leave — don't greed.",
+      "improve": ["Hack to strip escape, then delete", "Plant translocator / hold stealth before committing", "Virus + hack + aim combo", "One pick then leave — don't greed"],
+      "countered_by": ["Moira", "Winston", "Mei", "Junkrat", "constant chip / AoE that breaks stealth"]
+    },
+    {
+      "name": "Echo", "role": "dps", "category": "flex", "fit": "B",
+      "axis_pref": { "sightlines": 2, "flank_density": 4, "choke_brawl": 2, "verticality": 5, "pace_size": 4 },
+      "winrate": null, "deaths_per10": null,
+      "identity": "Worth trying — flight is the built-in escape your dive heroes lack.",
+      "good_where": "Maps with verticality and off-angles; flight gives the escape your dive heroes lack.",
+      "bad_where": "Heavy hitscan skies (gets shot out of flight).",
+      "think": "Flight = your escape: pick, then fly OUT. Focusing beam executes low targets. Sticky combo for burst. Don't fly INTO the team.",
+      "improve": ["Flight = escape: pick then fly out", "Focusing beam executes low targets", "Sticky combo for burst", "Don't fly into the team"],
+      "countered_by": ["hitscan (Widow/Ashe/Soldier/Sojourn/Cassidy)", "Sombra"]
+    },
+    {
+      "name": "Cassidy", "role": "dps", "category": "brawl", "fit": "C",
+      "axis_pref": { "sightlines": 2, "flank_density": 2, "choke_brawl": 5, "verticality": 2, "pace_size": 2 },
+      "winrate": 0.25, "deaths_per10": 10.33,
+      "identity": "Currently your worst hero — no escape, exposes your overextend. Only if forced / anti-dive duty.",
+      "good_where": "Close-mid brawl, anti-dive duty, heavy-dive enemy comps.",
+      "bad_where": "Open sniper maps; anywhere you'd overextend (no real escape).",
+      "think": "Position is everything — you have no escape, so bring CS peek discipline. Mag nade PROACTIVELY on divers/escapers, don't hoard. Roll = reposition/reload, not escape. Play anti-dive anchor near supports.",
+      "improve": ["Position is everything — no escape, use CS peek discipline", "Mag nade proactively on divers/escapers", "Roll = reposition/reload, not escape", "Anti-dive anchor near supports"],
+      "countered_by": ["snipers", "long-range poke", "getting kited"]
+    },
+    {
+      "name": "Ana", "role": "support", "category": "aimSupport", "fit": "A",
+      "axis_pref": { "sightlines": 3, "flank_density": 1, "choke_brawl": 3, "verticality": 2, "pace_size": 1 },
+      "winrate": 0.60, "deaths_per10": null,
+      "identity": "Main this on support — top of your support pool. Skillshots + playing from the back fixes your dying problem.",
+      "good_where": "Most maps; aim skillshots + playing from the back fixes your dying.",
+      "bad_where": "Heavy-dive maps with no peel (she's immobile).",
+      "think": "Sleep and nade are PICKS — land them to set up kills. Anti-nade a key target. Heal from the back, stay alive, position with an escape.",
+      "improve": ["Sleep/nade are picks — land them to set up kills", "Anti-nade a key target", "Heal from the back, stay alive", "Position with an escape"],
+      "countered_by": ["dive (Genji/Tracer/Winston/D.Va/Doom)", "Sombra", "long-range poke"]
+    },
+    {
+      "name": "Baptiste", "role": "support", "category": "aimSupport", "fit": "A",
+      "axis_pref": { "sightlines": 3, "flank_density": 2, "choke_brawl": 3, "verticality": 3, "pace_size": 2 },
+      "winrate": 0.75, "deaths_per10": null,
+      "identity": "75% WR (small sample). Aim heal + burst damage + strong survival tools.",
+      "good_where": "Most maps; aim heal + burst + strong survival.",
+      "bad_where": "Nothing hard.",
+      "think": "Pick off-angle squishies between heals. Immortality Field + Window proactively, not as a last resort. Amp window for your aim. Play back.",
+      "improve": ["Pick off-angle squishies between heals", "Immortality Field + Window proactively", "Amp window for your aim", "Play back"],
+      "countered_by": ["dive if positioned forward", "long-range poke trades"]
+    },
+    {
+      "name": "Illari", "role": "support", "category": "aimSupport", "fit": "B",
+      "axis_pref": { "sightlines": 4, "flank_density": 1, "choke_brawl": 2, "verticality": 3, "pace_size": 2 },
+      "winrate": null, "deaths_per10": null,
+      "identity": "Hitscan support — primary rewards your aim.",
+      "good_where": "Mid-long maps; primary rewards aim.",
+      "bad_where": "Heavy-dive (Outburst is the only escape).",
+      "think": "Hitscan picks at range. Pylon for passive heal so you focus damage. Outburst to ESCAPE (your only out). Angles with an exit.",
+      "improve": ["Hitscan picks at range", "Pylon for passive heal so you focus damage", "Outburst to escape", "Angles with an exit"],
+      "countered_by": ["dive", "Sombra (kills pylon + you)", "long-range poke"]
+    },
+    {
+      "name": "Zenyatta", "role": "support", "category": "aimSupport", "fit": "B",
+      "axis_pref": { "sightlines": 3, "flank_density": 1, "choke_brawl": 3, "verticality": 3, "pace_size": 1 },
+      "winrate": null, "deaths_per10": null,
+      "identity": "Picker identity on support — discord enables team picks. Immobile and squishy.",
+      "good_where": "Maps where you can hold off-angles behind cover; discord enables team picks.",
+      "bad_where": "Heavy-dive maps (immobile + squishy).",
+      "think": "Discord the target to delete (isolation, support version). Volley low targets. Off-angle BEHIND cover. Hold Trans for the save.",
+      "improve": ["Discord the target to delete", "Volley low targets", "Off-angle behind cover", "Hold Trans for the save"],
+      "countered_by": ["dive", "flankers", "Sombra"]
+    }
+  ],
+  "maps": [
+    { "name": "Circuit Royal", "mode": "escort", "axes": { "sightlines": 5, "flank_density": 2, "choke_brawl": 2, "verticality": 3, "pace_size": 2 }, "note": "Premier sniper map, long lines.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "GOOD" } },
+    { "name": "Watchpoint: Gibraltar", "mode": "escort", "axes": { "sightlines": 5, "flank_density": 2, "choke_brawl": 2, "verticality": 3, "pace_size": 2 }, "note": "Long opens, sniper-friendly.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "GOOD" } },
+    { "name": "Dorado", "mode": "escort", "axes": { "sightlines": 4, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 2 }, "note": "Long first sightline, tighter late.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Junkertown", "mode": "escort", "axes": { "sightlines": 4, "flank_density": 3, "choke_brawl": 3, "verticality": 2, "pace_size": 2 }, "note": "Open first, sniper angles.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Route 66", "mode": "escort", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 2, "pace_size": 3 }, "note": "Mixed.", "ratings": { "snipers": "OK", "dive": "OK", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Rialto", "mode": "escort", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Flanky, dive-leaning.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Havana", "mode": "escort", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Flank/dive heavy; Ashe > Widow.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" }, "overrides": { "Widow": "AVOID" } },
+    { "name": "Shambali", "mode": "escort", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Dive-leaning.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "King's Row", "mode": "hybrid", "axes": { "sightlines": 2, "flank_density": 5, "choke_brawl": 4, "verticality": 3, "pace_size": 3 }, "note": "Dive-heavy, indoors.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" }, "overrides": { "Widow": "AVOID" } },
+    { "name": "Numbani", "mode": "hybrid", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 4, "pace_size": 3 }, "note": "Verticality, dive.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Hollywood", "mode": "hybrid", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Mixed/dive.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Eichenwalde", "mode": "hybrid", "axes": { "sightlines": 2, "flank_density": 3, "choke_brawl": 5, "verticality": 3, "pace_size": 2 }, "note": "Choke-brawl.", "ratings": { "snipers": "AVOID", "dive": "OK", "flex": "OK", "aimSupport": "OK" }, "overrides": { "Hanzo": "OK" } },
+    { "name": "Midtown", "mode": "hybrid", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Mid sightlines + flanks.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Paraíso", "mode": "hybrid", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Flanky.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Blizzard World", "mode": "hybrid", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 4, "verticality": 3, "pace_size": 3 }, "note": "Mixed.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Colosseo", "mode": "push", "axes": { "sightlines": 5, "flank_density": 3, "choke_brawl": 2, "verticality": 3, "pace_size": 3 }, "note": "Long mid sightline.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "GOOD" } },
+    { "name": "New Queen Street", "mode": "push", "axes": { "sightlines": 4, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Flanks + sightlines.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Esperança", "mode": "push", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 4, "pace_size": 4 }, "note": "Verticality, flanks.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Runasapi", "mode": "push", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Mixed.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Lijiang Tower", "mode": "control", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Tight + off-angles.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Ilios", "mode": "control", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Mixed by stage.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Nepal", "mode": "control", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 4, "pace_size": 3 }, "note": "Verticality.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Oasis", "mode": "control", "axes": { "sightlines": 4, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Open city stage = sniper.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Busan", "mode": "control", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Mixed by stage.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Antarctic Peninsula", "mode": "control", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Reworked S2 2026 — VERIFY layout/axes.", "verify": true, "ratings": { "snipers": "OK", "dive": "OK", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Samoa", "mode": "control", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 4, "pace_size": 3 }, "note": "Verticality.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "New Junk City", "mode": "flashpoint", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 2, "verticality": 3, "pace_size": 5 }, "note": "Huge, rotation-heavy. Bap/Illari rotate better than Ana/Zen here.", "ratings": { "snipers": "AVOID", "dive": "GOOD", "flex": "GOOD", "aimSupport": "AVOID" } },
+    { "name": "Suravasa", "mode": "flashpoint", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 2, "verticality": 3, "pace_size": 5 }, "note": "Huge, rotation-heavy. Bap/Illari rotate better than Ana/Zen here.", "ratings": { "snipers": "AVOID", "dive": "GOOD", "flex": "GOOD", "aimSupport": "AVOID" } },
+    { "name": "Aatlis", "mode": "flashpoint", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 2, "verticality": 3, "pace_size": 5 }, "note": "Huge, rotation-heavy. Bap/Illari rotate better than Ana/Zen here.", "ratings": { "snipers": "AVOID", "dive": "GOOD", "flex": "GOOD", "aimSupport": "AVOID" } },
+    { "name": "Hanaoka", "mode": "clash", "axes": { "sightlines": 2, "flank_density": 3, "choke_brawl": 4, "verticality": 3, "pace_size": 3 }, "note": "Tight lanes, brawl.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "OK", "aimSupport": "OK" } }
+  ],
+  "counterMatrix": {
+    "counteredByDive": ["Widow", "Ashe", "Hanzo", "Ana", "Zenyatta", "Illari"],
+    "diveThreats": ["Genji", "Tracer", "Winston", "D.Va", "Doomfist", "Ball", "Sombra"],
+    "notes": "If the enemy has 2+ dive threats, your snipers are risky for YOU specifically (weak dive-survival). Default to Ashe (self-peel) or Sojourn (mobility) over Widow."
+  },
+  "todo": [
+    "Verify live competitive map pool; add new releases.",
+    "Confirm Antarctic Peninsula reworked layout/axes (changed S2 2026).",
+    "Add Anran once there is a real sample.",
+    "Decide whether Cassidy stays in the pool.",
+    "Optional: wire OverFast pulls to auto-update winrate/deaths and re-tune fit.",
+    "DONE: enemy-comp input + counter penalty (dive vs snipers). Matchup logic in app + mirrored under 'matchup'."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "manifest_version": 1,
+  "type": "WebApp",
+  "meta": {
+    "name": "PontoPe Coach",
+    "version": "0.1.0",
+    "minimum-overwolf-version": "0.200.0",
+    "author": "PontoPe",
+    "icon": "icon.png",
+    "icon_gray": "icon.png",
+    "description": "Personal Overwatch 2 coach — live deaths/leak tracking, enemy comp from the kill feed, map-based pick advice."
+  },
+  "permissions": ["GameInfo", "Hotkeys"],
+  "data": {
+    "start_window": "background",
+    "windows": {
+      "background": {
+        "file": "background.html",
+        "is_background_page": true
+      },
+      "coach": {
+        "file": "coach.html",
+        "in_game_only": false,
+        "desktop_only": false,
+        "transparent": false,
+        "resizable": true,
+        "show_in_taskbar": true,
+        "native_window": true,
+        "size": { "width": 540, "height": 860 },
+        "min_size": { "width": 380, "height": 560 }
+      }
+    },
+    "game_targeting": {
+      "type": "dedicated",
+      "game_ids": [21626]
+    },
+    "launch_events": [
+      {
+        "event": "GameLaunch",
+        "event_data": { "game_ids": [21626] },
+        "start_minimized": false
+      }
+    ],
+    "hotkeys": {
+      "owcoach_toggle": {
+        "title": "Show/Hide PontoPe Coach",
+        "action-type": "toggle",
+        "default": "Ctrl+Shift+O"
+      }
+    }
+  }
+}

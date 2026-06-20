@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>OW Pick Helper - PontoPe</title>
+<style>
+  :root{
+    --bg:#0e1116; --bg2:#161b22; --bg3:#1d2430; --line:#2a3340;
+    --txt:#e6edf3; --dim:#9aa7b4; --accent:#f99e1a; --accent2:#5aa0ff;
+    --good:#2ecc71; --ok:#f2c037; --avoid:#e5544b;
+    --gA:#2ecc71; --gB:#5aa0ff; --gC:#f2c037; --gD:#e5544b;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  a{color:var(--accent2)}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+  header h1{margin:0;font-size:1.45rem;letter-spacing:.2px}
+  header h1 span{color:var(--accent)}
+  .sub{color:var(--dim);margin:.25rem 0 0;font-size:.92rem}
+
+  details.panel{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;padding:0 14px}
+  details.panel>summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:600;display:flex;align-items:center;gap:8px}
+  details.panel>summary::-webkit-details-marker{display:none}
+  details.panel>summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+  details.panel[open]>summary::before{transform:rotate(90deg)}
+  .panel .body{padding:0 0 14px}
+  ol.rules{margin:0;padding-left:1.1rem}
+  ol.rules li{margin:.2rem 0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:680px){.two{grid-template-columns:1fr}}
+  .chiprow{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{background:var(--bg3);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.8rem;color:var(--dim)}
+
+  .controls{padding:2px 0 8px}
+  .label{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:6px 0 4px}
+  .modegroup{margin-bottom:8px}
+  .modegroup .mtitle{font-size:.74rem;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;margin:6px 0 3px}
+  .mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
+  .mapbtn{background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:7px 9px;text-align:left;cursor:pointer;font-size:.82rem;line-height:1.2;transition:.12s;position:relative}
+  .mapbtn:hover{border-color:var(--accent)}
+  .mapbtn.sel{border-color:var(--accent);background:#2a2113;box-shadow:inset 0 0 0 1px var(--accent)}
+  .mapbtn.sel::after{content:"✓";position:absolute;top:5px;right:7px;color:var(--accent);font-weight:700}
+  .mapbtn small{display:block;color:var(--dim);font-size:.7rem;margin-top:2px}
+
+  .enemygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:5px}
+  .enbtn{background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 8px;text-align:left;cursor:pointer;font-size:.78rem;transition:.12s;position:relative}
+  .enbtn:hover{border-color:var(--accent2)}
+  .enbtn.sel{border-color:var(--accent2);background:#13233a;box-shadow:inset 0 0 0 1px var(--accent2)}
+  .enbtn.sel::after{content:"✓";position:absolute;top:3px;right:6px;color:var(--accent2);font-weight:700;font-size:.72rem}
+  .enchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+  .cchip{font-size:.68rem;border-radius:5px;padding:1px 6px;border:1px solid;line-height:1.35}
+  .cchip.t{color:var(--avoid);border-color:var(--avoid);background:rgba(229,84,75,.10)}
+  .cchip.c{color:var(--good);border-color:var(--good);background:rgba(46,204,113,.10)}
+  .enemyrecap{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 0}
+  .enemyrecap .lbl{font-size:.72rem;color:var(--dim)}
+
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{background:transparent;border:0;color:var(--dim);padding:7px 13px;cursor:pointer;font-size:.85rem}
+  .seg button.on{background:var(--accent);color:#1a1205;font-weight:700}
+  .btn{background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:.85rem}
+  .btn:hover{border-color:var(--accent)}
+  .count{color:var(--dim);font-size:.82rem;margin-left:auto}
+
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-top:6px}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .card .ch{padding:12px 14px;border-bottom:1px solid var(--line)}
+  .card .ch h3{margin:0;font-size:1.08rem}
+  .card .ch .meta{color:var(--dim);font-size:.82rem;margin-top:3px}
+  .modepill{display:inline-block;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:var(--bg3);border:1px solid var(--line);color:var(--accent);margin-left:6px;vertical-align:middle}
+  .axes{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .ax{flex:1;min-width:48px}
+  .ax .an{font-size:.64rem;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+  .ax .bar{height:5px;background:var(--bg3);border-radius:3px;margin-top:3px;overflow:hidden}
+  .ax .bar i{display:block;height:100%;background:var(--accent2)}
+
+  .top{margin:10px 14px;padding:10px 12px;border:1px dashed var(--accent);border-radius:10px;background:#241c0e}
+  .top .lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+  .top h4{margin:2px 0 6px;font-size:1rem}
+  .top ul{margin:0;padding-left:1.05rem}
+  .top ul li{font-size:.85rem;color:var(--txt)}
+
+  .hlist{padding:6px 8px 12px}
+  details.hero{border-top:1px solid var(--line)}
+  details.hero:first-child{border-top:0}
+  details.hero>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;padding:9px 6px}
+  details.hero>summary::-webkit-details-marker{display:none}
+  .hname{font-weight:600}
+  .hmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .hrow{display:flex;align-items:center;gap:7px}
+  .hwhy{font-size:.74rem;color:var(--dim);line-height:1.25}
+  .topwhy{font-size:.84rem;color:var(--txt);margin:0 0 7px}
+  .roledot{width:8px;height:8px;border-radius:50%;flex:none}
+  .roledot.dps{background:#e5708b}.roledot.support{background:#76d0a3}
+  .grade{font-weight:700;font-size:.72rem;border-radius:5px;padding:1px 6px;border:1px solid}
+  .grade.A{color:var(--gA);border-color:var(--gA)}.grade.B{color:var(--gB);border-color:var(--gB)}
+  .grade.C{color:var(--gC);border-color:var(--gC)}.grade.D{color:var(--gD);border-color:var(--gD)}
+  .badge{margin-left:auto;font-weight:700;font-size:.72rem;letter-spacing:.04em;padding:3px 9px;border-radius:6px}
+  .badge.GOOD{background:rgba(46,204,113,.16);color:var(--good);border:1px solid var(--good)}
+  .badge.OK{background:rgba(242,192,55,.14);color:var(--ok);border:1px solid var(--ok)}
+  .badge.AVOID{background:rgba(229,84,75,.14);color:var(--avoid);border:1px solid var(--avoid)}
+  .fitpct{font-size:.72rem;color:var(--dim);min-width:34px;text-align:right}
+  .hbody{padding:2px 8px 12px 23px;font-size:.88rem}
+  .hbody .think{background:var(--bg3);border-left:3px solid var(--accent);padding:8px 10px;border-radius:0 8px 8px 0;margin:4px 0 9px}
+  .hbody .warn{background:rgba(229,84,75,.10);border-left:3px solid var(--avoid);padding:7px 10px;border-radius:0 8px 8px 0;margin:4px 0 9px;color:#ffb3ad}
+  .hbody h5{margin:8px 0 3px;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+  .hbody ul{margin:0;padding-left:1.05rem}
+  .hbody .gb{color:var(--dim)}
+  .empty{color:var(--dim);background:var(--bg2);border:1px dashed var(--line);border-radius:var(--radius);padding:22px;text-align:center}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--dim);font-size:.78rem;margin:10px 2px 0}
+  .legend b{color:var(--txt)}
+  footer{color:var(--dim);font-size:.78rem;margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
+
+  /* OverFast stats */
+  .statctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .statctl input,.statctl select{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font-size:.85rem}
+  .statctl input{min-width:170px}
+  .statmsg{font-size:.8rem;color:var(--dim);margin-top:7px}
+  .leakboard{margin-top:10px}
+  .leakrow{display:flex;align-items:center;gap:8px;font-size:.84rem;padding:4px 0;border-top:1px solid var(--line)}
+  .leakrow:first-child{border-top:0}
+  .leakrow .ln{flex:1;font-weight:600} .leakrow .lv{color:var(--dim);font-size:.78rem}
+  .hstat{font-size:.74rem;color:var(--dim);margin-top:1px}
+  .dleak{color:var(--good);font-weight:600} .dleak.hi{color:var(--avoid)}
+  .gdim{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span>PontoPe</span> 's OW coach: PontoPe</h1>
+    <p class="sub"><a href="performance.html">📈 Performance &amp; goals →</a></p>
+
+  <details class="panel" id="rulesPanel">
+    <summary>Universal rules + your profile</summary>
+    <div class="body two">
+      <div>
+        <div class="label">4 rules every hero</div>
+        <ol class="rules" id="rulesList"></ol>
+      </div>
+      <div>
+        <div class="label">Identity</div>
+        <p id="identity" style="margin:.2rem 0 .6rem;color:var(--dim)"></p>
+        <div class="label">Fix the leak</div>
+        <div class="chiprow" id="weakList"></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="panel" id="mapPanel" open>
+    <summary>Pick the voted map(s) <span class="count" id="selCount"></span></summary>
+    <div class="body"><div id="maps"></div></div>
+  </details>
+
+  <details class="panel" id="enemyPanel">
+    <summary>Enemy heroes <span class="count" id="enCount"></span></summary>
+    <div class="body">
+      <div id="enemies"></div>
+      <button class="btn" id="clearEnemiesBtn" style="margin-top:8px">Clear enemies</button>
+    </div>
+  </details>
+
+  <details class="panel" id="statsPanel">
+    <summary>Your stats <span class="count" id="statCount">not synced</span></summary>
+    <div class="body">
+      <div class="statctl">
+        <input id="btInput" placeholder="BattleTag e.g. PontoPe#1234" />
+        <select id="btPlatform"><option value="pc">PC</option><option value="console">Console</option><option value="">Any</option></select>
+        <select id="btMode"><option value="">All</option><option value="competitive">Comp</option><option value="quickplay">QP</option></select>
+        <button class="btn" id="syncStatsBtn">Sync</button>
+      </div>
+      <div class="statmsg" id="statMsg">Pull real per-hero winrate + deaths/10 from your public career profile (via OverFast). Profile must be set to Public.</div>
+      <div class="leakboard" id="leakBoard"></div>
+    </div>
+  </details>
+
+  <div class="controls">
+    <div class="row">
+      <div class="seg" id="modeSeg">
+        <button data-pm="1" class="on">Unrated · 1 map</button>
+        <button data-pm="3">Comp · 3 maps</button>
+      </div>
+      <div class="seg" id="roleSeg">
+        <button data-role="all" class="on">All</button>
+        <button data-role="dps">DPS</button>
+        <button data-role="support">Support</button>
+      </div>
+      <button class="btn" id="clearBtn">Clear maps</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="legend">
+      <span><b>Badge:</b> <span style="color:var(--good)">GOOD</span> / <span style="color:var(--ok)">OK</span> / <span style="color:var(--avoid)">AVOID</span></span>
+      <span><b>Grade:</b> A lean in · B solid · C situational · D avoid for me</span>
+      <span><b>fit%</b> = blended fit (map traits + your hero grade)</span>
+    </div>
+  </div>
+
+  <div id="out" class="results"></div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script id="owdata" type="application/json">
+{
+  "meta": { "title": "OW Pick Helper - PontoPe", "version": 1, "updated": "2026-06-17" },
+  "player": {
+    "id": "PontoPe",
+    "identity": "Elite-aim DPS picker who isolates and deletes squishies, but dies early / overextends. Bias toward heroes that let me express aim AND survive (escape or backline range); away from heroes that force me to commit my body.",
+    "weaknesses": ["Overextends / dies early (~8.4 deaths per 10)", "Hoards utility - use cooldowns EARLY", "Plays too far forward, gets dived", "Dive-survival is the failure mode"]
+  },
+  "universalRules": [
+    "Get the pick, keep/reset the escape, leave before the team turns. Don't overstay.",
+    "Use utility/cooldowns EARLY. Never die with a full kit.",
+    "Only commit if the target is isolated AND you have an out."
+  ],
+  "axes": ["sightlines", "flank_density", "choke_brawl", "verticality", "pace_size"],
+  "axisLabels": { "sightlines": "Sight", "flank_density": "Flank", "choke_brawl": "Choke", "verticality": "Vert", "pace_size": "Pace" },
+  "modeGuidance": {
+    "control": "First-fight + off-angle heavy. Sojourn/Ashe/Widow on open stages, dive on tight ones. Win the first fight, take an off-angle WITH an exit.",
+    "escort": "Long opening sightlines THEN tight back-halves. Snipers strong early, fall off late - plan to flex or reposition as the cart moves in.",
+    "hybrid": "Flank-dense, indoor sections favor dive + brawl, Widow weak. Sojourn/Ashe/Sombra/Genji good. Expect to get dived; keep an out.",
+    "push": "Long mid sightlines + flanks. Sojourn/Ashe/Widow hold mid, Sombra/Tracer hit flanks. Good mixed maps for you.",
+    "flashpoint": "Huge, constant rotations - mobility wins. Sombra/Tracer/Sojourn/Echo strong; immobile snipers & supports (Widow/Zen/Ana) struggle to rotate.",
+    "clash": "Tight lanes, fast back-and-forth - brawl/poke. Snipers situational; lean Sojourn / dive / aim-support."
+  },
+  "whyNotes": {
+    "Ashe": {
+      "Havana": "Self-peel map - Coach Gun knocks the diver off and you keep sniping. This is why Ashe > Widow here.",
+      "King's Row": "Coach Gun self-peels the dive that kills Widow indoors; hold the long lines, boop divers off."
+    },
+    "Hanzo": {
+      "Eichenwalde": "Arrows arc around the choke and corners - confirm picks through the doorway, don't spam the wall.",
+      "Hanaoka": "Tight lanes mean projectiles connect - storm-arrow the choke, wall to find the pick.",
+      "Blizzard World": "Chokes + corners suit the projectile - wall to find the pick, storm arrow up close.",
+      "King's Row": "Indoor chokes favor the projectile - arc shots through doorways, lunge out if dived."
+    }
+  },
+  "enemyRoster": [
+    { "name": "D.Va", "role": "tank", "tags": ["dive","brawl"] },
+    { "name": "Doomfist", "role": "tank", "tags": ["dive","brawl"] },
+    { "name": "Junker Queen", "role": "tank", "tags": ["brawl"] },
+    { "name": "Mauga", "role": "tank", "tags": ["brawl"] },
+    { "name": "Orisa", "role": "tank", "tags": ["shield","brawl"] },
+    { "name": "Ramattra", "role": "tank", "tags": ["shield","brawl"] },
+    { "name": "Reinhardt", "role": "tank", "tags": ["shield","brawl"] },
+    { "name": "Roadhog", "role": "tank", "tags": ["brawl","poke"] },
+    { "name": "Sigma", "role": "tank", "tags": ["shield","poke"] },
+    { "name": "Winston", "role": "tank", "tags": ["dive","beam","antidive"] },
+    { "name": "Wrecking Ball", "role": "tank", "tags": ["dive","flank"] },
+    { "name": "Zarya", "role": "tank", "tags": ["beam","brawl","antidive"] },
+    { "name": "Ashe", "role": "dps", "tags": ["sniper","poke"] },
+    { "name": "Bastion", "role": "dps", "tags": ["poke","brawl"] },
+    { "name": "Cassidy", "role": "dps", "tags": ["poke","antidive"] },
+    { "name": "Echo", "role": "dps", "tags": ["flyer","flank"] },
+    { "name": "Genji", "role": "dps", "tags": ["dive","flank"] },
+    { "name": "Hanzo", "role": "dps", "tags": ["sniper","poke"] },
+    { "name": "Junkrat", "role": "dps", "tags": ["poke","brawl"] },
+    { "name": "Mei", "role": "dps", "tags": ["brawl","beam","antidive"] },
+    { "name": "Pharah", "role": "dps", "tags": ["flyer"] },
+    { "name": "Reaper", "role": "dps", "tags": ["brawl","antidive"] },
+    { "name": "Sojourn", "role": "dps", "tags": ["poke","dive"] },
+    { "name": "Soldier: 76", "role": "dps", "tags": ["poke","antidive"] },
+    { "name": "Sombra", "role": "dps", "tags": ["flank","dive","antidive"] },
+    { "name": "Symmetra", "role": "dps", "tags": ["beam"] },
+    { "name": "Torbjörn", "role": "dps", "tags": ["poke","antidive"] },
+    { "name": "Tracer", "role": "dps", "tags": ["dive","flank"] },
+    { "name": "Venture", "role": "dps", "tags": ["dive","brawl"] },
+    { "name": "Widowmaker", "role": "dps", "tags": ["sniper"] },
+    { "name": "Ana", "role": "support", "tags": ["backline","cc"] },
+    { "name": "Baptiste", "role": "support", "tags": ["backline","poke"] },
+    { "name": "Brigitte", "role": "support", "tags": ["antidive","brawl","cc"] },
+    { "name": "Illari", "role": "support", "tags": ["backline","poke"] },
+    { "name": "Juno", "role": "support", "tags": ["backline"] },
+    { "name": "Kiriko", "role": "support", "tags": ["backline","antidive"] },
+    { "name": "Lifeweaver", "role": "support", "tags": ["backline"] },
+    { "name": "Lúcio", "role": "support", "tags": ["brawl","antidive"] },
+    { "name": "Mercy", "role": "support", "tags": ["backline"] },
+    { "name": "Moira", "role": "support", "tags": ["antidive","beam","brawl"] },
+    { "name": "Zenyatta", "role": "support", "tags": ["backline"] },
+    { "name": "Shion", "role": "dps", "tags": ["flank","dive"] }
+  ],
+  "heroes": [
+    { "name": "Sojourn", "role": "dps", "category": "flex", "fit": "A", "axis_pref": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 4 }, "identity": "Best general pick, your best main. Flexible everywhere; weakest only on pure long-sniper maps.", "good_where": "Almost everything - mid-range, flanks (slide), chokes (disruptor).", "bad_where": "Nothing hard; weakest on pure long-sniper maps where Widow/Ashe edge her.", "think": "Build charge on primary, confirm isolated targets with right-click. Slide is an ESCAPE too, not just engage. Disruptor to zone and set up picks. You rarely have a bad map here.", "improve": ["Build charge on primary, confirm with right-click on isolated targets", "Use Slide to LEAVE, not only to engage", "Disruptor to zone chokes + set up picks"], "countered_by": ["long-range poke that out-ranges her", "heavy dive when Slide is down"] },
+    { "name": "Widow", "role": "dps", "category": "snipers", "fit": "A", "axis_pref": { "sightlines": 5, "flank_density": 0, "choke_brawl": 1, "verticality": 4, "pace_size": 1 }, "identity": "2nd-best main. A on sniper maps, D on flank maps - gets isolated and dived, your exact failure mode.", "good_where": "Long sightlines (Escort opens, Gibraltar, Circuit Royal, Dorado, Havana opening).", "bad_where": "Flank-dense hybrids/indoors, double-dive comps - gets isolated and dived.", "think": "Hold positions WITH peel in line-of-sight, never on an island. Shot then relocate. Grapple TOWARD team. Pre-place venom mine on the flank route as early warning. Don't try to win a solo 2v1 - not your job.", "improve": ["Hold with peel in LoS, not on an island", "Shot then relocate every time", "Grapple toward team, not into another corner", "Venom mine on flank route = early warning + chip", "Fight divers UNSCOPED with SMG"], "countered_by": ["Genji", "Tracer", "Winston", "D.Va", "Doomfist", "Sombra", "Ball"] },
+    { "name": "Ashe", "role": "dps", "category": "snipers", "fit": "A", "axis_pref": { "sightlines": 4, "flank_density": 2, "choke_brawl": 3, "verticality": 3, "pace_size": 2 }, "identity": "Best counter to your own weakness - self-peel solves the dive problem that kills your Widow.", "good_where": "Mixed-geometry maps (Havana, hybrids) where Widow gets dived - self-peel solves it.", "bad_where": "Extreme close-quarters brawl; less mobile than dive heroes.", "think": "ADS for picks, hipfire only when forced. Coach Gun is ESCAPE first (anti-dive), reposition second. Play off-angles WITH an exit. Dynamite to finish/zone chokes. B.O.B. to force space or confirm a pick.", "improve": ["ADS for picks; hipfire only when forced", "Coach Gun = escape first, reposition second", "Off-angles WITH an exit", "Dynamite to finish/zone chokes", "B.O.B. to force space / confirm a pick"], "countered_by": ["dive that eats her between shots when Coach Gun is down", "flankers", "shields"] },
+    { "name": "Hanzo", "role": "dps", "category": "snipers", "fit": "B", "axis_pref": { "sightlines": 3, "flank_density": 1, "choke_brawl": 5, "verticality": 3, "pace_size": 2 }, "identity": "Highest damage/10 of all your heroes but losing - farming walls, not picks. Convert damage into elims.", "good_where": "Maps with chokes/corners (projectile around cover), mid-range.", "bad_where": "Open hitscan duels, fast flank maps where you get run down.", "think": "Aim arrows at isolatable TARGETS to confirm picks - stop padding wall damage. Lunge = reposition/escape. Storm arrow for close picks. Sonic/wall to FIND the isolated target.", "improve": ["Aim at targets to confirm picks, stop padding wall damage", "Lunge = reposition / escape", "Storm arrow for close picks", "Sonic + wall to find the isolated target"], "countered_by": ["dive (Genji/Tracer/Winston/D.Va)", "Sombra", "anyone who closes distance fast"] },
+    { "name": "Emre", "role": "dps", "category": "flex", "fit": "A", "axis_pref": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "identity": "Top-tier fit, keep maining. Burst-rifle DPS (3-round burst, Cyber Frag, Siphon Blaster, Take Aim) with built-in mobility + utility.", "good_where": "Mid-range maps; flexible.", "bad_where": "Extreme long-range sniper duels.", "think": "Tap bursts to confirm squishies. Siphon Blaster to reposition/escape, not just engage. Cyber Frag to flush cover / finish low - it's your utility, USE it early (same as CS nades). Stay at your range.", "improve": ["Tap bursts to confirm squishies", "Siphon Blaster to reposition/escape, not only engage", "Cyber Frag to flush cover / finish low - don't hoard it", "Stay at your range"], "countered_by": ["long-range poke", "heavy dive when mobility is down"] },
+    { "name": "Genji", "role": "dps", "category": "dive", "fit": "B", "axis_pref": { "sightlines": 1, "flank_density": 5, "choke_brawl": 2, "verticality": 5, "pace_size": 4 }, "identity": "Your most-played, nets nothing. Comfort pick but taxes your worst habit - committing your body.", "good_where": "Dive-friendly maps with verticality + flank routes; vs squishy backlines that overextend.", "bad_where": "Open sightline maps (eats hitscan), brawl comps with lots of peel.", "think": "Dash = CONFIRM tool, not a hoarded escape (a kill refunds it). Only dash when the elim is gettable; combo shuriken+dash to guarantee the reset. Deflect = survival bridge. Don't dash into 2-3 people for 1.", "improve": ["Dash = confirm tool, not a hoarded escape (kill refunds it)", "Combo shuriken + dash to guarantee the reset", "Deflect = survival bridge", "Never dash into 2-3 people for 1 elim"], "countered_by": ["hitscan (Cassidy/Ashe/Soldier/Sojourn)", "Brig", "Zarya", "Sombra", "Moira"] },
+    { "name": "Tracer", "role": "dps", "category": "dive", "fit": "B", "axis_pref": { "sightlines": 1, "flank_density": 5, "choke_brawl": 2, "verticality": 3, "pace_size": 4 }, "identity": "Hardest survival hero, best teacher. Tiny, poor sample. Pure skill expression.", "good_where": "Dive maps, close-mid quarters, flank-heavy hybrids/pushes.", "bad_where": "Long open sightlines, heavy-peel brawl.", "think": "No recall = no dive. Blink AROUND the target, keep 1 blink to LEAVE. In and out, never overstay. Bait cooldowns when you can't commit. Pulse on isolated or grouped.", "improve": ["No recall = no dive", "Blink around target, keep 1 blink to leave", "In and out - never overstay", "Bait cooldowns when you can't commit"], "countered_by": ["Cassidy", "Brig", "Torb", "Sombra", "Zarya bubble", "beam heroes"] },
+    { "name": "Sombra", "role": "dps", "category": "dive", "fit": "A", "axis_pref": { "sightlines": 2, "flank_density": 5, "choke_brawl": 1, "verticality": 3, "pace_size": 5 }, "identity": "Purpose-built for your identity, underplayed. Survival is baked into the kit.", "good_where": "Flank-heavy maps, big maps with rotations (Flashpoint), maps with off-angles.", "bad_where": "Small choke-brawl maps with no flank space, heavy-peel comps.", "think": "Hack to strip the target's escape, THEN delete. Plant translocator / hold stealth BEFORE committing - survival is built in. Virus+hack+aim combo. One pick, then leave - don't greed.", "improve": ["Hack to strip escape, then delete", "Plant translocator / hold stealth before committing", "Virus + hack + aim combo", "One pick then leave - don't greed"], "countered_by": ["Moira", "Winston", "Mei", "Junkrat", "constant chip / AoE that breaks stealth"] },
+    { "name": "Echo", "role": "dps", "category": "flex", "fit": "B", "axis_pref": { "sightlines": 2, "flank_density": 4, "choke_brawl": 2, "verticality": 5, "pace_size": 4 }, "identity": "Worth trying - flight is the built-in escape your dive heroes lack.", "good_where": "Maps with verticality and off-angles; flight gives the escape your dive heroes lack.", "bad_where": "Heavy hitscan skies (gets shot out of flight).", "think": "Flight = your escape: pick, then fly OUT. Focusing beam executes low targets. Sticky combo for burst. Don't fly INTO the team.", "improve": ["Flight = escape: pick then fly out", "Focusing beam executes low targets", "Sticky combo for burst", "Don't fly into the team"], "countered_by": ["hitscan (Widow/Ashe/Soldier/Sojourn/Cassidy)", "Sombra"] },
+    { "name": "Cassidy", "role": "dps", "category": "brawl", "fit": "C", "axis_pref": { "sightlines": 2, "flank_density": 2, "choke_brawl": 5, "verticality": 2, "pace_size": 2 }, "identity": "Currently your worst hero - no escape, exposes your overextend. Only if forced / anti-dive duty.", "good_where": "Close-mid brawl, anti-dive duty, heavy-dive enemy comps.", "bad_where": "Open sniper maps; anywhere you'd overextend (no real escape).", "think": "Position is everything - you have no escape, so bring CS peek discipline. Mag nade PROACTIVELY on divers/escapers, don't hoard. Roll = reposition/reload, not escape. Play anti-dive anchor near supports.", "improve": ["Position is everything - no escape, use CS peek discipline", "Mag nade proactively on divers/escapers", "Roll = reposition/reload, not escape", "Anti-dive anchor near supports"], "countered_by": ["snipers", "long-range poke", "getting kited"] },
+    { "name": "Ana", "role": "support", "category": "aimSupport", "fit": "A", "axis_pref": { "sightlines": 3, "flank_density": 1, "choke_brawl": 3, "verticality": 2, "pace_size": 1 }, "identity": "Main this on support - top of your support pool. Skillshots + playing from the back fixes your dying problem.", "good_where": "Most maps; aim skillshots + playing from the back fixes your dying.", "bad_where": "Heavy-dive maps with no peel (she's immobile).", "think": "Sleep and nade are PICKS - land them to set up kills. Anti-nade a key target. Heal from the back, stay alive, position with an escape.", "improve": ["Sleep/nade are picks - land them to set up kills", "Anti-nade a key target", "Heal from the back, stay alive", "Position with an escape"], "countered_by": ["dive (Genji/Tracer/Winston/D.Va/Doom)", "Sombra", "long-range poke"] },
+    { "name": "Baptiste", "role": "support", "category": "aimSupport", "fit": "A", "axis_pref": { "sightlines": 3, "flank_density": 2, "choke_brawl": 3, "verticality": 3, "pace_size": 2 }, "identity": "75% WR (small sample). Aim heal + burst damage + strong survival tools.", "good_where": "Most maps; aim heal + burst + strong survival.", "bad_where": "Nothing hard.", "think": "Pick off-angle squishies between heals. Immortality Field + Window proactively, not as a last resort. Amp window for your aim. Play back.", "improve": ["Pick off-angle squishies between heals", "Immortality Field + Window proactively", "Amp window for your aim", "Play back"], "countered_by": ["dive if positioned forward", "long-range poke trades"] },
+    { "name": "Illari", "role": "support", "category": "aimSupport", "fit": "B", "axis_pref": { "sightlines": 4, "flank_density": 1, "choke_brawl": 2, "verticality": 3, "pace_size": 2 }, "identity": "Hitscan support - primary rewards your aim.", "good_where": "Mid-long maps; primary rewards aim.", "bad_where": "Heavy-dive (Outburst is the only escape).", "think": "Hitscan picks at range. Pylon for passive heal so you focus damage. Outburst to ESCAPE (your only out). Angles with an exit.", "improve": ["Hitscan picks at range", "Pylon for passive heal so you focus damage", "Outburst to escape", "Angles with an exit"], "countered_by": ["dive", "Sombra (kills pylon + you)", "long-range poke"] },
+    { "name": "Zenyatta", "role": "support", "category": "aimSupport", "fit": "B", "axis_pref": { "sightlines": 3, "flank_density": 1, "choke_brawl": 3, "verticality": 3, "pace_size": 1 }, "identity": "Picker identity on support - discord enables team picks. Immobile and squishy.", "good_where": "Maps where you can hold off-angles behind cover; discord enables team picks.", "bad_where": "Heavy-dive maps (immobile + squishy).", "think": "Discord the target to delete (isolation, support version). Volley low targets. Off-angle BEHIND cover. Hold Trans for the save.", "improve": ["Discord the target to delete", "Volley low targets", "Off-angle behind cover", "Hold Trans for the save"], "countered_by": ["dive", "flankers", "Sombra"] },
+    { "name": "Shion", "role": "dps", "category": "dive", "fit": "B", "axis_pref": { "sightlines": 2, "flank_density": 5, "choke_brawl": 2, "verticality": 3, "pace_size": 4 }, "identity": "New flanker (S3, June 2026). Aim-hungry dual pistols + built-in escape (Evade overhealth, Joyride mobility, big health-pack sustain) - Sombra-adjacent: rewards your aim AND gives the out your dive heroes lack.", "good_where": "Flank-heavy maps, dive/brawl comps, off-angles near health packs.", "bad_where": "Open long sightlines (out-ranged), heavy CC / anti-dive that locks her down.", "think": "Evade is your ESCAPE, not just an engage (dash + overhealth). Execution to confirm picks (hold to tighten vs range). Joyride to reposition/leave; one pick then leave - abuse health packs to reset (Flanker heals more).", "improve": ["Evade = escape first (dash + overhealth) - keep it for the out", "Execution to confirm the pick; hold to tighten vs ranged", "Joyride to reposition/leave, not only to dive in", "One pick then reset; lean on health packs (Flanker passive)"], "countered_by": ["Ana (sleep/anti)", "Sombra", "Junkrat", "CC (Brig/Hog/Orisa)", "long-range hitscan"] }
+  ],
+  "maps": [
+    { "name": "Circuit Royal", "mode": "escort", "axes": { "sightlines": 5, "flank_density": 2, "choke_brawl": 2, "verticality": 3, "pace_size": 2 }, "note": "Premier sniper map, long lines.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "GOOD" } },
+    { "name": "Watchpoint: Gibraltar", "mode": "escort", "axes": { "sightlines": 5, "flank_density": 2, "choke_brawl": 2, "verticality": 3, "pace_size": 2 }, "note": "Long opens, sniper-friendly.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "GOOD" } },
+    { "name": "Dorado", "mode": "escort", "axes": { "sightlines": 4, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 2 }, "note": "Long first sightline, tighter late.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Junkertown", "mode": "escort", "axes": { "sightlines": 4, "flank_density": 3, "choke_brawl": 3, "verticality": 2, "pace_size": 2 }, "note": "Open first, sniper angles.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Route 66", "mode": "escort", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 2, "pace_size": 3 }, "note": "Mixed.", "ratings": { "snipers": "OK", "dive": "OK", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Rialto", "mode": "escort", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Flanky, dive-leaning.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Havana", "mode": "escort", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Flank/dive heavy; Ashe > Widow.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" }, "overrides": { "Widow": "AVOID" } },
+    { "name": "Shambali", "mode": "escort", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Dive-leaning.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "King's Row", "mode": "hybrid", "axes": { "sightlines": 2, "flank_density": 5, "choke_brawl": 4, "verticality": 3, "pace_size": 3 }, "note": "Dive-heavy, indoors.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" }, "overrides": { "Widow": "AVOID" } },
+    { "name": "Numbani", "mode": "hybrid", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 4, "pace_size": 3 }, "note": "Verticality, dive.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Hollywood", "mode": "hybrid", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Mixed/dive.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Eichenwalde", "mode": "hybrid", "axes": { "sightlines": 2, "flank_density": 3, "choke_brawl": 5, "verticality": 3, "pace_size": 2 }, "note": "Choke-brawl.", "ratings": { "snipers": "AVOID", "dive": "OK", "flex": "OK", "aimSupport": "OK" }, "overrides": { "Hanzo": "OK" } },
+    { "name": "Midtown", "mode": "hybrid", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Mid sightlines + flanks.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Paraíso", "mode": "hybrid", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Flanky.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Blizzard World", "mode": "hybrid", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 4, "verticality": 3, "pace_size": 3 }, "note": "Mixed.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Colosseo", "mode": "push", "axes": { "sightlines": 5, "flank_density": 3, "choke_brawl": 2, "verticality": 3, "pace_size": 3 }, "note": "Long mid sightline.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "GOOD" } },
+    { "name": "New Queen Street", "mode": "push", "axes": { "sightlines": 4, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Flanks + sightlines.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Esperança", "mode": "push", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 4, "pace_size": 4 }, "note": "Verticality, flanks.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Runasapi", "mode": "push", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Mixed.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Lijiang Tower", "mode": "control", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Tight + off-angles.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Ilios", "mode": "control", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Mixed by stage.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Nepal", "mode": "control", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 4, "pace_size": 3 }, "note": "Verticality.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Oasis", "mode": "control", "axes": { "sightlines": 4, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Open city stage = sniper.", "ratings": { "snipers": "GOOD", "dive": "OK", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Busan", "mode": "control", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Mixed by stage.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Antarctic Peninsula", "mode": "control", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 3, "pace_size": 3 }, "note": "Reworked S2 2026 - VERIFY layout/axes.", "verify": true, "ratings": { "snipers": "OK", "dive": "OK", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "Samoa", "mode": "control", "axes": { "sightlines": 3, "flank_density": 3, "choke_brawl": 3, "verticality": 4, "pace_size": 3 }, "note": "Verticality.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "GOOD", "aimSupport": "OK" } },
+    { "name": "New Junk City", "mode": "flashpoint", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 2, "verticality": 3, "pace_size": 5 }, "note": "Huge, rotation-heavy. Bap/Illari rotate better than Ana/Zen here.", "ratings": { "snipers": "AVOID", "dive": "GOOD", "flex": "GOOD", "aimSupport": "AVOID" } },
+    { "name": "Suravasa", "mode": "flashpoint", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 2, "verticality": 3, "pace_size": 5 }, "note": "Huge, rotation-heavy. Bap/Illari rotate better than Ana/Zen here.", "ratings": { "snipers": "AVOID", "dive": "GOOD", "flex": "GOOD", "aimSupport": "AVOID" } },
+    { "name": "Aatlis", "mode": "flashpoint", "axes": { "sightlines": 3, "flank_density": 4, "choke_brawl": 2, "verticality": 3, "pace_size": 5 }, "note": "Huge, rotation-heavy. Bap/Illari rotate better than Ana/Zen here.", "ratings": { "snipers": "AVOID", "dive": "GOOD", "flex": "GOOD", "aimSupport": "AVOID" } },
+    { "name": "Hanaoka", "mode": "clash", "axes": { "sightlines": 2, "flank_density": 3, "choke_brawl": 4, "verticality": 3, "pace_size": 3 }, "note": "Tight lanes, brawl.", "ratings": { "snipers": "OK", "dive": "GOOD", "flex": "OK", "aimSupport": "OK" } }
+  ]
+}
+</script>
+
+<script src="ow_stats.js"></script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("owdata").textContent);
+const MODE_ORDER = ["escort","hybrid","push","control","flashpoint","clash"];
+const GRADE_SCORE = { A:1, B:0.7, C:0.4, D:0.2 };
+const BUCKET_RANK = { GOOD:2, OK:1, AVOID:0 };
+const LS_KEY = "owph_state_v1";
+const STATS_KEY = "owph_stats_v1";
+const DEATH_BASE = 8.4;
+const DEFAULT_TAG = "PontoPe#1810";
+let STATS = (function(){ try{ return JSON.parse(localStorage.getItem(STATS_KEY))||null; }catch(e){ return null; } })();
+
+let state = { maps:[], role:"all", pickMode:1, enemies:[] };
+try {
+  const s = JSON.parse(localStorage.getItem(LS_KEY));
+  if(s){
+    state.maps = Array.isArray(s.maps)?s.maps:[];
+    state.role = s.role||"all";
+    state.enemies = Array.isArray(s.enemies)?s.enemies:[];
+    // default 1 (Unrated); migrate old saves with a 3-map vote into Comp mode
+    state.pickMode = (s.pickMode===1||s.pickMode===3) ? s.pickMode : (state.maps.length>1?3:1);
+  }
+} catch(e){}
+
+const byName = Object.fromEntries(DATA.maps.map(m=>[m.name,m]));
+const EBY = Object.fromEntries((DATA.enemyRoster||[]).map(e=>[e.name,e]));
+const clamp01 = x => x<0?0:x>1?1:x;
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+// matchup config - what each of MY heroes is weak / strong into, by enemy tag
+const CAT_MATCH = {
+  snipers:    { weak:["dive","flank"],          strong:["flyer","backline","sniper","shield","poke"] },
+  dive:       { weak:["antidive","beam","cc"],  strong:["backline","sniper","flyer","poke"] },
+  flex:       { weak:["sniper"],                strong:["flyer","backline","poke"] },
+  aimSupport: { weak:["dive","flank"],          strong:["backline","flyer"] },
+  brawl:      { weak:["sniper","poke"],         strong:["dive","flank","flyer"] }
+};
+const HERO_MATCH = {
+  Ashe:   { selfPeel:true },                                 // Coach Gun softens the dive penalty
+  Hanzo:  { strong:["backline","shield","brawl","poke"] },
+  Sombra: { weak:["beam","antidive"], strong:["backline","sniper"] },
+  Ana:    { strong:["backline","brawl","flyer"] },           // anti-nade into brawl
+  Echo:   { strong:["backline","flyer"] }
+};
+function enemyMatch(hero){
+  const E = state.enemies.map(n=>EBY[n]).filter(Boolean);
+  const hm = HERO_MATCH[hero.name] || {};
+  const weak = hm.weak || CAT_MATCH[hero.category].weak;
+  const strong = hm.strong || CAT_MATCH[hero.category].strong;
+  const threats=[], counters=[]; let diveN=0;
+  for(const e of E){
+    if(e.tags.includes("dive")||e.tags.includes("flank")) diveN++;
+    if(e.tags.some(t=>weak.includes(t))) threats.push(e.name);
+    if(e.tags.some(t=>strong.includes(t))) counters.push(e.name);
+  }
+  return { threats, counters, diveN, selfPeel: !!hm.selfPeel, active: E.length>0 };
+}
+
+function axisScore(hero, map){
+  let sum = 0;
+  for(const a of DATA.axes){ sum += 1 - Math.abs(hero.axis_pref[a]-map.axes[a])/5; }
+  return sum/DATA.axes.length;
+}
+function composite(hero, map){ return axisScore(hero,map)*0.7 + GRADE_SCORE[hero.fit]*0.3; }
+function bucketFromComp(c){ return c>=0.62 ? "GOOD" : c>=0.45 ? "OK" : "AVOID"; }
+
+function rating(hero, map){
+  if(map.overrides && map.overrides[hero.name]) return map.overrides[hero.name];
+  if(hero.category === "brawl"){               // Cassidy: no table column
+    if(map.axes.sightlines >= 4) return "AVOID"; // no escape on open sniper maps
+    const b = bucketFromComp(composite(hero,map));
+    return b === "GOOD" ? "OK" : b;             // fit C caps at OK
+  }
+  if(map.ratings && map.ratings[hero.category]) return map.ratings[hero.category];
+  return bucketFromComp(composite(hero,map));   // future maps w/o a table row
+}
+
+// map-specific "why": read the map's defining (extreme) traits and say which suit or hurt this hero
+const AXP = {
+  sightlines:    { high:"long sightlines",            low:"few long angles" },
+  flank_density: { high:"heavy flank & dive routes",  low:"almost no flank routes" },
+  choke_brawl:   { high:"tight chokes & brawl",       low:"open space, little brawl" },
+  verticality:   { high:"high ground & off-angles",   low:"flat, little high ground" },
+  pace_size:     { high:"a big map with constant rotations", low:"a small, static map" }
+};
+const cap = x => x.charAt(0).toUpperCase()+x.slice(1);
+function whyFor(hero, map, rated){
+  const hand = DATA.whyNotes && DATA.whyNotes[hero.name] && DATA.whyNotes[hero.name][map.name];
+  if(hand) return hand;                                // hand-written reason wins
+  const helps=[], hurts=[];
+  for(const a of DATA.axes){
+    const mv=map.axes[a], pv=hero.axis_pref[a];
+    if(mv>1 && mv<4) continue;                         // only the map's defining extremes
+    const m = 1 - Math.abs(pv-mv)/5;
+    const ph = mv>=4 ? AXP[a].high : AXP[a].low;
+    if(m>=0.8) helps.push(ph); else if(m<=0.4) hurts.push(ph);
+  }
+  const dived = (hero.category==="snipers"||hero.category==="aimSupport"||hero.category==="brawl") && hurts.includes(AXP.flank_density.high);
+  const note = map.note.replace(/\s*\.$/,"");
+  if(rated==="AVOID"){
+    if(hurts.length) return cap(hurts.slice(0,2).join(" + ")) + (dived ? " - exactly where you get isolated and dived" : " - works against you here");
+    if(helps.length) return "Traits fit ("+helps[0]+"), but it's a curated off-pick for you here";
+    return "Off-pick for you here - "+note;
+  }
+  if(helps.length){ let s = cap(helps.slice(0,2).join(" + ")) + " suit your kit"; if(hurts.length) s += "; watch "+hurts[0]; return s; }
+  if(hurts.length) return "Playable, but watch "+hurts.slice(0,2).join(" + ");
+  return "Grade "+hero.fit+" general fit carries - no trait here strongly helps or hurts you";
+}
+
+function rankedFor(map){
+  return DATA.heroes
+    .filter(h => state.role==="all" || h.role===state.role)
+    .map(h => {
+      const baseR = rating(h,map);   // map-only verdict (drives the why text)
+      let r = baseR;                 // r may be downgraded below by enemy comp
+      let comp = composite(h,map);
+      const em = enemyMatch(h);
+      if(em.active){
+        const tW = em.selfPeel ? 0.5 : 1;
+        comp += em.counters.length*0.05 - em.threats.length*0.07*tW;
+        // personal counter-rule: snipers vs heavy dive get downgraded for YOU (Ashe's self-peel tolerates one more)
+        if(h.category==="snipers"){
+          const thr = em.diveN - (em.selfPeel?1:0);
+          if(thr>=2){ if(r==="GOOD") r="OK"; if(thr>=3) r="AVOID"; }
+        }
+        if(h.category==="aimSupport" && em.diveN>=3 && r==="GOOD") r="OK";
+      }
+      comp = clamp01(comp);
+      return { h, r, baseR, fit: Math.round(comp*100), comp, em };
+    })
+    .sort((a,b)=> (BUCKET_RANK[b.r]-BUCKET_RANK[a.r]) || (b.comp-a.comp));
+}
+
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+/* ---------- OverFast stats (post-match, no in-game footprint) ---------- */
+const APP_TO_OVERFAST = {
+  Sojourn:"sojourn", Widow:"widowmaker", Ashe:"ashe", Hanzo:"hanzo",
+  Genji:"genji", Tracer:"tracer", Sombra:"sombra", Echo:"echo", Cassidy:"cassidy",
+  Ana:"ana", Baptiste:"baptiste", Illari:"illari", Zenyatta:"zenyatta",
+  Emre:"emre", Shion:"shion"
+};
+function pick(){ for(let i=0;i<arguments.length;i++){ if(arguments[i]!=null) return arguments[i]; } return null; }
+function ofStat(name){ const k=APP_TO_OVERFAST[name]; return (STATS&&STATS.heroes&&k)?STATS.heroes[k]:null; }
+function wrPct(wr){ return wr==null?null:(wr<=1?wr*100:wr); }
+function setStatMsg(t){ const e=document.getElementById("statMsg"); if(e) e.textContent=t; }
+function statLine(name){
+  const s=ofStat(name), parts=[];
+  if(s){
+    const wr=wrPct(s.winrate), d=s.deaths10;
+    if(wr!=null && s.games) parts.push(`WR ${Math.round(wr)}%`);
+    if(d!=null) parts.push(`<span class="dleak ${d>DEATH_BASE?'hi':''}">${d.toFixed(1)} d/10</span>`);
+    if(s.games) parts.push(`<span class="gdim">${s.games}g</span>`);
+  }
+  if(window.OWStats){                       // last-30-match form from your logged matches
+    const a=OWStats.matchAggLastN(OWStats.getMatches(), name, 30, 0);
+    if(a.games && a.deaths10!=null) parts.push(`<span class="gdim">L30 <span class="dleak ${a.deaths10>DEATH_BASE?'hi':''}">${a.deaths10.toFixed(1)}</span> d/10 (${a.games})</span>`);
+  }
+  return parts.length?`<div class="hstat">${parts.join(" · ")}</div>`:"";
+}
+function ingestSummary(tag, j){
+  const H=(j&&j.heroes)||{}, heroes={};
+  for(const k in H){ const h=H[k]||{}, avg=h.average||{};
+    heroes[k]={ winrate:pick(h.winrate,h.win_rate), deaths10:pick(avg.deaths), elims10:pick(avg.eliminations), kda:pick(h.kda), games:pick(h.games_played,h.games) }; }
+  STATS={ battletag:tag, fetchedAt:Date.now(), heroes };
+  localStorage.setItem(STATS_KEY, JSON.stringify(STATS));
+  if(window.OWStats) OWStats.recordSnapshot(tag, j);   // accrue history for performance.html
+  renderStatsPanel(); renderOut();
+  return Object.keys(heroes).length;
+}
+async function syncStats(){
+  const tag=(document.getElementById("btInput").value||"").trim();
+  if(!tag){ setStatMsg("Enter your BattleTag, e.g. PontoPe#1234"); return; }
+  const pid=tag.replace(/#/g,"-");
+  const plat=document.getElementById("btPlatform").value, gm=document.getElementById("btMode").value;
+  const qs=[]; if(plat) qs.push("platform="+plat); if(gm) qs.push("gamemode="+gm);
+  const url=`https://overfast-api.tekrop.fr/players/${encodeURIComponent(pid)}/stats/summary`+(qs.length?`?${qs.join("&")}`:"");
+  setStatMsg("syncing "+tag+"…");
+  try{
+    const r=await fetch(url,{headers:{Accept:"application/json"}});
+    if(r.status===404){ setStatMsg("Profile not found — check BattleTag, platform, and that the profile is PUBLIC."); return; }
+    if(!r.ok){ setStatMsg("OverFast error "+r.status); return; }
+    const n=ingestSummary(tag, await r.json());
+    setStatMsg(`Synced ${n} heroes · ${tag} · ${new Date().toLocaleTimeString()}`);
+  }catch(e){
+    setStatMsg("Browser couldn't reach OverFast (CORS / offline / private profile). Fallback: run owstats/fetch_stats.py, then click Sync again.");
+    tryLocalStats(true);
+  }
+}
+async function tryLocalStats(explicit){
+  try{
+    const r=await fetch("stats.json",{cache:"no-store"}); if(!r.ok){ if(explicit) setStatMsg("No stats.json found yet — run owstats/fetch_stats.py."); return false; }
+    const j=await r.json(); const n=ingestSummary(j.battletag||"local", j.summary||j);
+    setStatMsg(`Loaded stats.json · ${j.battletag||""} · ${n} heroes`); return true;
+  }catch(e){ if(explicit) setStatMsg("No stats.json found yet — run owstats/fetch_stats.py."); return false; }
+}
+function renderStatsPanel(){
+  const i=document.getElementById("btInput"); if(i && !i.value) i.value=(STATS && STATS.battletag) ? STATS.battletag : DEFAULT_TAG;
+  const sc=document.getElementById("statCount"), board=document.getElementById("leakBoard");
+  if(!board) return;
+  if(!STATS || !STATS.heroes){ if(sc) sc.textContent="not synced"; board.innerHTML=""; return; }
+  if(sc) sc.textContent=`${Object.keys(STATS.heroes).length} heroes`;
+  const rows=DATA.heroes.map(h=>({name:h.name, s:ofStat(h.name)})).filter(x=>x.s && x.s.deaths10!=null)
+    .sort((a,b)=> b.s.deaths10-a.s.deaths10);
+  board.innerHTML = rows.length
+    ? `<div class="label">Deaths / 10 — leak is above ${DEATH_BASE}</div>` + rows.map(x=>`<div class="leakrow">
+        <span class="ln">${esc(x.name)}</span>
+        <span class="dleak ${x.s.deaths10>DEATH_BASE?'hi':''}">${x.s.deaths10.toFixed(1)} d/10</span>
+        <span class="lv">${(x.s.winrate!=null && x.s.games)?Math.round(wrPct(x.s.winrate))+"% WR":""}${x.s.games?" · "+x.s.games+"g":""}</span></div>`).join("")
+    : `<div class="statmsg">Synced, but none of your pool heroes had stats in that profile/gamemode.</div>`;
+}
+
+/* ---------- static panels ---------- */
+function renderStatic(){
+  document.getElementById("rulesList").innerHTML = DATA.universalRules.map(r=>`<li>${esc(r)}</li>`).join("");
+  document.getElementById("identity").textContent = DATA.player.identity;
+  document.getElementById("weakList").innerHTML = DATA.player.weaknesses.map(w=>`<span class="tag">${esc(w)}</span>`).join("");
+  
+}
+
+/* ---------- map picker ---------- */
+function renderMaps(){
+  const host = document.getElementById("maps");
+  host.innerHTML = "";
+  for(const mode of MODE_ORDER){
+    const list = DATA.maps.filter(m=>m.mode===mode);
+    if(!list.length) continue;
+    const g = document.createElement("div");
+    g.className = "modegroup";
+    g.innerHTML = `<div class="mtitle">${mode}</div>`;
+    const grid = document.createElement("div");
+    grid.className = "mapgrid";
+    for(const m of list){
+      const b = document.createElement("button");
+      b.className = "mapbtn" + (state.maps.includes(m.name) ? " sel" : "");
+      b.innerHTML = `${esc(m.name)}`; // map name + note = <small> ${esc(m.note)} </small>;
+      b.onclick = ()=>{
+        if(state.pickMode===1){
+          state.maps = (state.maps[0]===m.name) ? [] : [m.name]; // single-select
+        } else {
+          const i = state.maps.indexOf(m.name);
+          if(i>=0) state.maps.splice(i,1); else state.maps.push(m.name);
+        }
+        save();
+        const mp = document.getElementById("mapPanel");
+        if(mp && state.maps.length>=state.pickMode) mp.open = false; // fold picker → results rise up
+        renderMaps(); renderOut();
+      };
+      grid.appendChild(b);
+    }
+    g.appendChild(grid);
+    host.appendChild(g);
+  }
+  const n = state.maps.length, need = state.pickMode;
+  const overflow = (need===3 && n>3) ? " (you usually vote 3)" : "";
+  const hint = need===1 ? "tap your map" : "tap up to 3";
+  document.getElementById("count").textContent = n ? `${n} map${n>1?"s":""} selected${overflow}` : hint;
+  const sc = document.getElementById("selCount"); if(sc) sc.textContent = n ? `${n} selected - tap to fold` : hint;
+}
+
+/* ---------- enemy picker ---------- */
+function renderEnemies(){
+  const host = document.getElementById("enemies");
+  host.innerHTML = "";
+  for(const [rk,rl] of [["tank","Tank"],["dps","DPS"],["support","Support"]]){
+    const list = (DATA.enemyRoster||[]).filter(e=>e.role===rk);
+    if(!list.length) continue;
+    const g = document.createElement("div"); g.className = "modegroup";
+    g.innerHTML = `<div class="mtitle">${rl}</div>`;
+    const grid = document.createElement("div"); grid.className = "enemygrid";
+    for(const e of list){
+      const b = document.createElement("button");
+      b.className = "enbtn" + (state.enemies.includes(e.name) ? " sel" : "");
+      b.textContent = e.name;
+      b.onclick = ()=>{
+        const i = state.enemies.indexOf(e.name);
+        if(i>=0) state.enemies.splice(i,1); else state.enemies.push(e.name);
+        save(); renderEnemies(); renderOut();
+      };
+      grid.appendChild(b);
+    }
+    g.appendChild(grid); host.appendChild(g);
+  }
+  const n = state.enemies.length;
+  const ec = document.getElementById("enCount"); if(ec) ec.textContent = n ? `${n} selected` : "none - tap to add";
+}
+
+/* ---------- results ---------- */
+function axesHTML(map){
+  return `<div class="axes">` + DATA.axes.map(a=>{
+    const v = map.axes[a];
+    return `<div class="ax"><div class="an">${esc(DATA.axisLabels[a])}</div><div class="bar"><i style="width:${v/5*100}%"></i></div></div>`;
+  }).join("") + `</div>`;
+}
+function counterChips(em){
+  if(!em || !em.active) return "";
+  let s = "";
+  if(em.threats.length) s += `<span class="cchip t">⚠ countered by ${esc(em.threats.slice(0,4).join(", "))}</span>`;
+  if(em.counters.length) s += `<span class="cchip c">✓ strong into ${esc(em.counters.slice(0,4).join(", "))}</span>`;
+  return s ? `<div class="enchips">${s}</div>` : "";
+}
+function heroHTML(o, map){
+  const h = o.h;
+  const why = whyFor(h, map, o.baseR);
+  const warn = o.r==="AVOID" ? `<div class="warn">⚠ Off-pick for you here - read the mentality, or swap to a pick above.</div>` : "";
+  return `<details class="hero">
+    <summary>
+      <span class="roledot ${h.role}"></span>
+      <div class="hmeta">
+        <div class="hrow"><span class="hname">${esc(h.name)}</span><span class="grade ${h.fit}">${h.fit}</span></div>
+        ${statLine(h.name)}
+        <div class="hwhy">${esc(why)}</div>
+        ${counterChips(o.em)}
+      </div>
+      <span class="fitpct">${o.fit}%</span>
+      <span class="badge ${o.r}">${o.r}</span>
+    </summary>
+    <div class="hbody">
+      ${warn}
+      <div class="think">${esc(h.think)}</div>
+      <div class="gb"><b>Mode (${esc(map.mode)}):</b> ${esc(DATA.modeGuidance[map.mode])}</div>
+      <h5>Improve</h5><ul>${h.improve.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <h5>Good / Bad</h5>
+      <div class="gb"><b>Good:</b> ${esc(h.good_where)}</div>
+      <div class="gb"><b>Bad:</b> ${esc(h.bad_where)}</div>
+      <h5>Countered by</h5>
+      <div class="chiprow">${h.countered_by.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</div>
+    </div>
+  </details>`;
+}
+function cardHTML(map){
+  const ranked = rankedFor(map);
+  const top = ranked.find(o=>o.r!=="AVOID") || ranked[0];
+  const topBlock = top ? `<div class="top">
+      <div class="lbl">Top pick${top.r!=="GOOD"?" (no GOOD pick - best available)":""}</div>
+      <h4>${esc(top.h.name)} - <span class="badge ${top.r}" style="font-size:.7rem">${top.r}</span></h4>
+      <div class="topwhy">${esc(whyFor(top.h, map, top.baseR))}</div>
+      ${counterChips(top.em)}
+      <ul>${top.h.improve.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    </div>` : "";
+  return `<div class="card">
+    <div class="ch">
+      <h3>${esc(map.name)}<span class="modepill">${esc(map.mode)}</span></h3>
+      <div class="meta">${esc(map.note)}</div>
+      ${axesHTML(map)}
+    </div>
+    ${topBlock}
+    <div class="hlist">${ranked.map(o=>heroHTML(o,map)).join("")}</div>
+  </div>`;
+}
+function renderOut(){
+  const out = document.getElementById("out");
+  const recap = state.enemies.length
+    ? `<div class="enemyrecap" style="grid-column:1/-1"><span class="lbl">Vs enemy:</span> ${state.enemies.map(n=>`<span class="tag">${esc(n)}</span>`).join("")}</div>`
+    : "";
+  if(!state.maps.length){
+    const lead = state.pickMode===1 ? "" : "Tap the 3 maps you're voting on above.";
+    out.innerHTML = recap + `<div class="empty" style="grid-column:1/-1">${lead} `;
+    return;
+  }
+  out.innerHTML = recap + state.maps.map(n=>byName[n]).filter(Boolean).map(cardHTML).join("");
+}
+
+/* ---------- wire up ---------- */
+document.querySelectorAll("#roleSeg button").forEach(b=>{
+  if(b.dataset.role===state.role){ document.querySelectorAll("#roleSeg button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); }
+  b.onclick = ()=>{
+    state.role = b.dataset.role; save();
+    document.querySelectorAll("#roleSeg button").forEach(x=>x.classList.toggle("on", x===b));
+    renderOut();
+  };
+});
+document.querySelectorAll("#modeSeg button").forEach(b=>{
+  const pm = parseInt(b.dataset.pm,10);
+  b.classList.toggle("on", pm===state.pickMode);
+  b.onclick = ()=>{
+    state.pickMode = pm;
+    if(pm===1 && state.maps.length>1) state.maps = state.maps.slice(0,1); // keep first when narrowing to 1
+    save();
+    document.querySelectorAll("#modeSeg button").forEach(x=>x.classList.toggle("on", x===b));
+    const mp = document.getElementById("mapPanel"); if(mp) mp.open = !(state.maps.length>=state.pickMode);
+    renderMaps(); renderOut();
+  };
+});
+
+document.getElementById("clearBtn").onclick = ()=>{
+  state.maps=[]; save();
+  const mp = document.getElementById("mapPanel"); if(mp) mp.open = true;
+  renderMaps(); renderOut();
+};
+document.getElementById("clearEnemiesBtn").onclick = ()=>{ state.enemies=[]; save(); renderEnemies(); renderOut(); };
+document.getElementById("syncStatsBtn").onclick = syncStats;
+document.getElementById("btInput").addEventListener("keydown", e=>{ if(e.key==="Enter") syncStats(); });
+
+renderStatic();
+renderMaps();
+renderEnemies();
+renderStatsPanel();
+if(!STATS) tryLocalStats(false);
+// on open: prefer the home server if configured, else auto-sync OverFast when stale (>20h)
+if(window.OWStats){
+  if(OWStats.getServer()){
+    OWStats.pullServer().then(()=>{ STATS=JSON.parse(localStorage.getItem(STATS_KEY)||"null"); renderStatsPanel(); renderOut(); }).catch(()=>{});
+  } else {
+    const _l=OWStats.snapLatest(OWStats.getHistory());
+    if((!_l || (Date.now()-_l.ts)/36e5>20) && document.getElementById("btInput").value) syncStats();
+  }
+}
+{ const mp = document.getElementById("mapPanel"); if(mp && state.maps.length>=state.pickMode) mp.open = false; }
+renderOut();
+</script>
+</body>
+</html>

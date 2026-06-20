@@ -1,0 +1,18 @@
+{
+  "_comment": "Set display to YOUR resolution, then calibrate enemy_icons (see README). Coords are in pixels on the monitor below.",
+  "monitor": 1,
+  "display": { "w": 1920, "h": 1080 },
+  "enemy_icons": {
+    "_comment": "The 5 enemy hero portraits on the scoreboard are stacked vertically. x = left edge of the icon column, first_y = top of the first enemy icon, y_step = pixels between rows, size = icon width/height in px.",
+    "x": 0,
+    "first_y": 0,
+    "y_step": 0,
+    "size": 0,
+    "count": 5
+  },
+  "port": 8766,
+  "poll_interval": 0.5,
+  "match_threshold": 22,
+  "stable_frames": 2,
+  "min_detected": 3
+}
